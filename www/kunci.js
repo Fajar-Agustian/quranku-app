@@ -24,7 +24,7 @@ export async function cekKunci() {
   if (!s.nama) return;
   const layar = el('div', 'kunci baru'), kotak = el('div');
   const pilih = async ubah => { await sinkron(ubah); layar.remove(); };
-  kotak.append(oc('mungil', false, 'doa'), el('h2', null, `Waktunya sholat ${s.nama} 🕌`), el('p', null, 'Aplikasi pilihanmu ditahan dulu sampai kamu sholat.'),
+  kotak.append(oc('mungil', false, 'doa'), el('h2', null, `Waktunya sholat ${s.nama}`), el('p', null, 'Aplikasi pilihanmu ditahan dulu sampai kamu sholat.'),
     tombol('lanjutkan', 'Sudah sholat', () => (centang(s.nama, true), pilih({ selesai: s.mulai, sudah: data().sudah + 1 }))),
     tombol('pil', 'Ingatkan 10 menit lagi', () => pilih({ tunda: Date.now() + 6e5 })),
     tombol('', 'Lewati darurat', () => confirm('Lewati kunci kali ini? Akan dicatat sebagai dilewati.') && pilih({ selesai: s.mulai, lewat: data().lewat + 1 })));

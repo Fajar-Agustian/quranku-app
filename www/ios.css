@@ -46,3 +46,61 @@ body.gelap{--chip:#173d22;--garis:#2c2c2e}
 #app progress::-webkit-progress-value{background:var(--aksen)}
 #app .dz progress{width:100%;margin:0}
 @media (prefers-reduced-motion:reduce){.api path{animation:none}}
+/* Maskot diganti api */
+.oc{display:grid;place-items:center;margin:0 auto}.oc .api{width:120px}.oc.mungil .api{width:72px}
+/* Murottal */
+#app .putar{background:var(--bg);color:var(--teks);padding:0 0 8px}
+.putar [hidden]{display:none!important}
+.ik{display:inline-flex}.ik svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#app .patas{position:static;display:flex;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+#app .patas button{width:42px;height:42px;border-radius:50%;background:var(--kartu);color:var(--teks);display:grid;place-items:center}
+#app .patas button:first-child{margin-right:auto}
+#app .putar .cover{width:62%;aspect-ratio:1;margin:8px auto;border-radius:22px;background:var(--chip) center/cover;color:var(--hijautua);display:grid;place-items:center;font-size:44px;box-shadow:0 10px 30px #0002}
+#app .putar h1{text-align:left;padding:8px 16px 0}
+#app .oleh{margin:2px 16px;color:var(--redup)}
+#app .aksi{display:flex;gap:12px;padding:12px 16px}
+#app .aksi button{flex:1;display:flex;flex-direction:row-reverse;justify-content:center;gap:8px;align-items:center;height:48px;border-radius:99px;border:1.5px solid var(--garis);font-weight:700;color:var(--teks)}
+#app .aksi .isi{background:var(--aksen);border-color:var(--aksen);color:#fff}
+#app .putar .chips{display:flex;overflow-x:auto;padding:4px 16px}
+#app .putar .chips button{flex:none;border-radius:99px}
+#app .urut{margin:8px 16px;padding:8px 14px;border:0;border-radius:99px;background:var(--kartu);color:var(--teks);font-weight:700}
+#app .pinfo{margin:0 16px;font-size:13px;color:var(--redup)}
+#app .lagu{display:flex;align-items:center;padding:8px 8px 8px 16px}
+#app .lagu>button:first-child{flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:left;font-weight:700;white-space:pre-wrap}
+#app .lagu small{display:block;font-weight:400;color:var(--redup)}
+#app .kecil{flex:none;width:48px;height:48px;border-radius:12px;background:var(--chip) center/cover;color:var(--hijautua);display:grid;place-items:center;font-size:14px}
+#app .lagu .titik{width:40px;height:40px;color:var(--redup)}
+#app .mini{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:2px;margin:8px 10px;padding:9px 8px 14px;border-radius:22px;background:var(--kartu);box-shadow:0 6px 24px #0003}
+#app .mini>span:not(.ik){flex:1;min-width:0;display:grid;margin-left:8px}
+#app .mini b,#app .mini small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .mini button{position:relative;width:36px;height:40px;display:grid;place-items:center;color:var(--teks)}
+#app .mini button.aktif{color:var(--aksen)}
+#app .mini button[data-satu="1"]::after{content:"1";position:absolute;top:2px;right:2px;font-size:10px;font-weight:800}
+#app .mini input{position:absolute;left:18px;right:18px;bottom:0;width:calc(100% - 36px);height:12px;accent-color:var(--aksen)}
+.tirai{position:fixed;inset:0;z-index:50;background:#0006;display:flex;align-items:flex-end}
+.lembar{width:100%;max-height:80%;overflow:auto;background:var(--bg);color:var(--teks);border-radius:24px 24px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+.lembar>button,.lembar label{display:flex;width:100%;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--garis);font-size:16px;color:var(--teks)}
+.lembar select{background:var(--kartu);color:var(--teks);border:0;border-radius:99px;padding:8px}
+.lembar .dua{display:flex;border-bottom:1px solid var(--garis)}.lembar .dua button{flex:1;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;padding:12px;color:var(--teks)}
+.lembar .merah{color:#e0362c}
+#app .putar .cover{animation:none;transform:none}
+/* Pemutar mini ramping di dasar layar */
+#app .putar{animation:none;transform:none;padding-bottom:96px}
+#app .putar .mini{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;padding:8px 8px 10px;border-radius:99px;gap:4px;z-index:20}
+#app .putar .mini .kecil{width:40px;height:40px;border-radius:50%}
+#app .putar .mini b{font-size:14px}#app .putar .mini small{font-size:12px}
+#app .putar .mini input{-webkit-appearance:none;appearance:none;left:28px;right:28px;width:calc(100% - 56px);bottom:2px;height:3px;border-radius:3px;margin:0;background:linear-gradient(90deg,var(--aksen) var(--p,0%),var(--garis) var(--p,0%))}
+#app .putar .mini input::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:transparent}
+#app .aksi .ulang{flex:none;width:48px;color:var(--redup)}#app .aksi .ulang.aktif{color:var(--aksen)}
+#app .aksi .ulang[data-satu="1"]::after{content:"1";font-size:11px}
+/* Dynamic Island */
+.pulau{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;width:190px;padding:8px 16px;border-radius:24px;box-shadow:0 4px 16px #0004;font-size:13px}
+.pulau.lebar{width:min(340px,92vw);padding:14px 18px}
+.pulau b{max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pulau .aksip{display:none;width:100%;justify-content:space-around}.pulau.lebar .aksip{display:flex}.pulau button{color:inherit;font-weight:700;padding:6px 10px}
+.gelombang{display:flex;gap:2px;align-items:center;height:14px}.gelombang i{width:3px;height:5px;background:currentColor;border-radius:2px}
+.gelombang.jalan i{animation:gelombang .7s ease-in-out infinite alternate}.gelombang i:nth-child(2n){animation-delay:-.4s}@keyframes gelombang{to{height:14px}}
+.gaya{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:12px}.gaya .psaklar{grid-column:1/-1;padding:12px;border-radius:99px;background:var(--chip);color:var(--hijautua);font-weight:700}
+.gaya>button:not(.psaklar){display:grid;justify-items:center;gap:6px;padding:10px 4px;border:2px solid var(--garis);border-radius:16px;color:var(--teks)}.gaya>button.pilih{border-color:var(--aksen)}
+.gaya i{width:70px;height:20px;border-radius:99px;border:1px solid var(--garis)}
+body:has(.pulau) #app{padding-top:44px}
