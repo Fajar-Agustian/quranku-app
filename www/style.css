@@ -1,0 +1,37 @@
+@font-face{font-family:LPMQ;src:url(fonts/lpmq.ttf)}
+:root{--bg:#fff;--teks:#0a0a0a;--redup:#6d6d72;--kartu:#f1f1f3;--garis:#ddd;--hijau:#d8fad6;--hijautua:#17602f;--arti:#3b706e;--arab:#2b2b2b;--skala:1}
+body.gelap{--bg:#101112;--teks:#f2f2f2;--redup:#a0a0a5;--kartu:#1d1e20;--garis:#333;--hijau:#173d22;--hijautua:#a9f0b4;--arti:#8cc7c3;--arab:#eee}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--teks);font-family:Inter,Roboto,system-ui,sans-serif}
+#app{max-width:600px;margin:auto;padding:env(safe-area-inset-top) 0 40px}
+button,input{font:inherit;color:inherit;background:none;border:0}
+.bar{display:flex;align-items:center;gap:6px;padding:6px 11px 0}
+.kembali{width:24px;height:24px;width:35px;height:35px;border-radius:50%;background:var(--kartu);display:grid;place-items:center;margin-right:auto}
+.ikon{width:30px;height:32px;display:grid;place-items:center}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:28px;font-weight:800;padding:6px 13px 0;letter-spacing:-.3px}
+.sub{color:var(--redup);font-size:11px;padding:0 13px;margin-top:-2px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:10px 11px 9px}
+.chips button{white-space:nowrap;border:1px solid var(--garis);border-radius:99px;padding:0 10.5px;height:25px;font-size:12px;font-weight:600;color:var(--redup)}
+.chips button.aktif{background:var(--hijau);border-color:var(--hijau);color:var(--hijautua)}
+.kepala{margin:0 11px;background:var(--kartu);border-radius:16px;height:62px;position:relative;text-align:center;font-family:LPMQ,serif}
+.kepala small{position:absolute;top:12px;left:18px;font:500 10.5px Inter,system-ui;color:var(--redup)}
+.kepala small+small{left:auto;right:23px}
+.kepala div{font-size:19px;line-height:28px}
+.ayat{display:grid;grid-template-columns:36px 1fr;padding-right:11px}
+.no{margin:16px 0 0 10px;width:20px;height:20px;border-radius:50%;background:var(--hijau);color:var(--hijautua);font-size:10px;font-weight:700;display:grid;place-items:center}
+.no.tandai{background:var(--hijautua);color:var(--bg)}
+.arab{direction:rtl;text-align:right;font-family:LPMQ,"Noto Naskh Arabic",serif;font-size:calc(27px*var(--skala));line-height:2.1;color:var(--arab);padding:8px 0 4px 0;margin-right:-5px}
+.akhir{display:inline-grid;place-items:center;width:27px;height:27px;border:1.8px solid currentColor;border-radius:50%;font-size:14px;margin-right:6px;vertical-align:middle}
+.arti{grid-column:2;color:var(--arti);font-size:calc(16px*var(--skala));line-height:1.17;padding:6px 0 14px;border-bottom:1px solid var(--garis)}
+.ghunnah{color:#9c3fae}.iqlab{color:#1673d1}.ikhfa{color:#d9534f}.qalqalah{color:#149b17}.bila{color:#a9a9b3}
+body.polos .arab span{color:inherit}
+body.tanpa-arti .arti{font-size:0;padding:4px 0}
+.cari{margin:10px 11px;width:calc(100% - 22px);background:var(--kartu);border-radius:12px;padding:10px 14px}
+.baris{display:flex;width:100%;gap:12px;align-items:center;padding:11px 13px;border-bottom:1px solid var(--garis);text-align:left}
+.baris span:nth-child(2){flex:1}.baris small{display:block;color:var(--redup)}.baris b.a{font:20px LPMQ,serif}
+#lembar{position:fixed;inset:auto 0 0;max-width:600px;margin:auto;background:var(--kartu);border-radius:20px 20px 0 0;padding:16px 18px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px #0003}
+#lembar[hidden]{display:none}
+#lembar label{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
+#lembar button{font-weight:700;color:var(--hijautua);padding:8px 0}
+.galat{padding:24px;line-height:1.5}

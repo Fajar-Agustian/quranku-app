@@ -1,0 +1,2 @@
+Unduh font LPMQ Isep Misbah dari situs resmi LPMQ Kemenag (lajnah.kemenag.go.id),
+ganti namanya menjadi lpmq.ttf, lalu taruh di folder ini.

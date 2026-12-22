@@ -1,0 +1,119 @@
+/* Tambahan v2. style.css (tampilan asli) tidak diubah. */
+:root{color-scheme:light}body.gelap{color-scheme:dark}
+body{transition:background-color .35s,color .35s}
+#app.masuk{animation:masuk .38s cubic-bezier(.2,.7,.2,1)}
+@keyframes masuk{from{opacity:0;transform:translateY(10px)}}
+.muncul{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.muncul.tampil{opacity:1;transform:none}
+button{transition:transform .14s ease,background-color .25s}button:active{transform:scale(.94)}
+.baris:active{transform:scale(.985)}
+.chips{scroll-behavior:smooth}
+#lembar:not([hidden]){animation:naik .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes naik{from{transform:translateY(100%)}}
+.menu{display:flex;gap:7px;padding:0 11px 6px}
+.menu button,.kembali-teks{background:var(--hijau);color:var(--hijautua);border-radius:99px;padding:6px 13px;font-size:12px;font-weight:600}
+.kembali-teks{margin:8px 11px 0;background:var(--kartu);color:var(--teks)}
+.berikut{background:var(--hijau);color:var(--hijautua)}
+.hadits{padding:10px 13px 0}.hadits small{color:var(--hijautua);font-weight:700}.hadits .arti{line-height:1.45}
+.hadits .arab{font-size:calc(22px*var(--skala))}
+.chips .sub{margin:auto}
+#pemain{position:fixed;left:11px;right:11px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:578px;margin:auto;display:flex;gap:14px;align-items:center;background:var(--kartu);border-radius:16px;padding:11px 15px;box-shadow:0 4px 20px #0003;font-size:13px;animation:naik .32s}
+#pemain[hidden]{display:none}#pemain span{flex:1}#pemain button{font-weight:700;color:var(--hijautua)}
+body.gelap .ghunnah{color:#d38be3}body.gelap .iqlab{color:#63b3ff}body.gelap .qalqalah{color:#4fd352}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.muncul{opacity:1;transform:none}}
+
+/* Gaya iOS (acuan: daftar chat) */
+h1{font-size:34px;font-weight:900;letter-spacing:-.8px;padding-top:14px}
+.bar~h1{font-size:28px;font-weight:800;letter-spacing:-.3px;padding-top:6px}
+.cari{border-radius:99px}
+.chips.saring{padding-top:2px}
+.chips.saring button{height:34px;padding:0 15px;font-size:14px}
+.baris{position:relative;border:0;min-height:68px;padding:10px 16px;gap:14px}
+.baris::after{content:"";position:absolute;left:74px;right:16px;bottom:0;border-bottom:1px solid var(--garis)}
+.baris>span:first-child:not(:only-child){width:44px;height:44px;border-radius:50%;background:var(--kartu);display:grid;place-items:center;font-weight:700;flex:none}
+.baris>span:nth-child(2){font-size:16px;font-weight:700}
+.baris small{font-weight:500;font-size:13px;margin-top:2px}
+.baris.lanjut{font-weight:700;color:var(--hijautua);min-height:52px;padding-left:74px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+.ikon{width:40px;height:40px}.kembali{width:40px;height:40px}
+#app.masuk{animation-name:pudar}@keyframes pudar{from{opacity:0}}
+.bertab #app{padding-bottom:110px}
+#tab{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:572px;margin:auto;display:flex;padding:5px;border-radius:99px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px) saturate(1.6);border:1px solid var(--garis);box-shadow:0 6px 24px #0002}
+#tab[hidden]{display:none}
+#tab button{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 0;border-radius:99px;font-size:11px;font-weight:700;color:var(--redup)}
+#tab button.aktif{background:var(--hijau);color:var(--hijautua)}
+#lembar{z-index:20}
+.bertab #pemain{bottom:calc(86px + env(safe-area-inset-bottom))}
+.kembali-teks{display:none}
+.hero{margin:12px 14px;padding:18px 20px;border-radius:22px;background:var(--hijau);color:var(--hijautua);display:grid;gap:3px}
+.hero b{font-size:32px;letter-spacing:-.5px}.hero small{font-size:13px;font-weight:600}
+.hadits{margin:10px 12px;padding:14px 15px;border:1px solid var(--garis);border-radius:20px}
+.hadits .arab{font-size:calc(20px*var(--skala));line-height:1.95;margin:0}
+.hadits .arti{font-size:calc(14.5px*var(--skala));border:0;padding-bottom:0}
+.baris>span:first-child:empty{display:none!important}.hero~.baris::after{left:16px}.hadits+.chips button{height:40px;padding:0 16px}
+
+.ayat{scroll-margin-top:64px}
+.judul{padding:14px 16px 4px;font-size:13px;font-weight:700;color:var(--redup)}
+.baris.hasil>span:first-child{width:auto;height:auto;border-radius:0;background:none;display:block;flex:1;text-align:left}
+.baris.hasil::after{left:16px}
+.kitab{display:flex;align-items:center;padding-right:14px}.kitab .baris{flex:1}.kitab .baris::after{right:0}
+.pil{background:var(--hijau);color:var(--hijautua);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700;margin:0 14px}
+.kitab .pil{margin:0}.pil.balik{margin-top:10px;display:inline-block}
+
+.mbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:14px;background:#254e4c;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.mbar b{flex:1}.mbar button{color:#fff;font-weight:700;font-size:18px}
+.msub{display:flex;justify-content:space-between;background:#faf3df;color:#8a7440;font-weight:700;font-size:13px;padding:9px 18px}
+body.gelap .msub{background:#2a261a;color:#d8c48a}
+.mushaf{padding:6px 14px;min-height:60vh}
+.msurah{display:flex;justify-content:space-between;align-items:center;background:var(--hijau);color:var(--hijautua);padding:8px 16px;margin:8px -14px}
+.msurah b{font:26px LPMQ,serif;border:1.5px solid currentColor;border-radius:12px;padding:0 26px;background:var(--bg)}
+.mushaf .arab{font-size:calc(22px*var(--skala));line-height:2.3;margin:0;padding:0}
+.mushaf .alir{text-align:justify;text-align-last:center;background:repeating-linear-gradient(transparent 0 calc(2.3em - 1px),var(--garis) calc(2.3em - 1px) 2.3em)}
+.mushaf .tengah{text-align:center}
+.mnav{display:flex;justify-content:space-between;padding:14px 0}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--garis);font-size:15px}
+.set select,.set input{font:inherit;color:inherit;max-width:58%}.set select{background:var(--kartu);border:0;border-radius:10px;padding:6px}
+.set input[type=checkbox]{width:20px;height:20px;accent-color:var(--hijautua)}
+.sapa{display:flex;align-items:center;gap:12px;padding:10px 16px 0}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--kartu) center/cover;flex:none}
+.avatar.besar{width:92px;height:92px;margin:-46px 0 0 16px;border:4px solid var(--bg);position:relative}
+.banner{height:150px;background:var(--hijau) center/cover}
+
+/* Hidup: animasi lebih lambat dan bervariasi, tombol terasa ditekan */
+#app.masuk{animation-duration:.6s}
+.muncul{transition:opacity .75s ease,transform .85s cubic-bezier(.2,1.25,.3,1),scale .14s}
+.baris.muncul:nth-child(3n){transform:translateX(-26px)}.baris.muncul:nth-child(3n+1){transform:translateX(26px)}
+.hadits.muncul{transform:scale(.93)}.muncul.tampil,.baris.muncul.tampil{transform:none}
+button:active,.baris:active{scale:.93;filter:brightness(.9);transition-duration:.06s}
+.hero,.ubin,.sapa{animation:naikpelan .8s cubic-bezier(.2,1.2,.3,1) backwards}.hero{animation-delay:.08s}.ubin{animation-delay:.2s}
+@keyframes naikpelan{from{opacity:0;translate:0 24px;scale:.95}}
+#tab button.aktif svg{animation:pantul .6s cubic-bezier(.3,1.8,.4,1)}@keyframes pantul{from{scale:.5}}
+.avatar{animation:pantul .7s cubic-bezier(.3,1.6,.4,1)}
+.ubin{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 14px}
+.ubin button{background:var(--kartu);border-radius:20px;padding:24px 16px;font-weight:800;font-size:17px;text-align:left}
+.tasbih{--p:0deg;width:min(68vw,300px);aspect-ratio:1;border-radius:50%;margin:18px auto;display:grid;place-content:center;justify-items:center;background:radial-gradient(var(--bg) 64%,transparent 65%),conic-gradient(var(--hijautua) var(--p),var(--kartu) 0);user-select:none;touch-action:manipulation}
+.tasbih b{font-size:64px}.tasbih small{color:var(--redup)}.tasbih.penuh{color:var(--hijautua)}
+.tasbih.denyut{animation:denyut .3s}@keyframes denyut{50%{scale:1.05}}
+.tasbih~.pil{display:block;width:fit-content;margin:8px auto}
+.tambah{display:grid;justify-items:start;padding-bottom:12px}.tambah .pil{margin:4px 14px}
+p.tengah{text-align:center;padding:8px 16px}
+.hadits .latin{font-style:italic;font-size:14px;margin:6px 0}.sumber{font-size:12px;color:var(--redup);margin-top:8px;white-space:pre-line}
+/* Menyesuaikan perangkat */
+h1{font-size:clamp(28px,9vw,36px)}
+.baris,.hadits{content-visibility:auto;contain-intrinsic-size:auto 90px}
+@media(min-width:700px){#app{max-width:720px}#tab{max-width:520px}}
+@media(max-height:500px){#tab span{display:none}.tasbih{width:44vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.muncul{transform:none!important;opacity:1}}
+
+/* Streak api */
+.apikartu{display:flex;align-items:center;gap:14px;width:calc(100% - 28px);margin:12px 14px;padding:14px 18px;border-radius:22px;background:var(--kartu);text-align:left;animation:naikpelan .8s backwards}
+.apikartu span{display:grid}.apikartu b{font-size:44px;line-height:1.1}.apikartu strong{font-size:17px}.apikartu small{color:var(--redup);font-size:13px}
+.api{width:96px;flex:none}.api svg{width:100%;height:auto;stroke:none;overflow:visible;filter:drop-shadow(0 0 10px #ff8a1f66)}
+.api path{transform-origin:50% 95%;animation:goyang 1.7s ease-in-out infinite alternate}.api .l2{animation-duration:1.15s;animation-delay:-.4s}.api .l3{animation-duration:.8s}
+@keyframes goyang{from{transform:scale(1,.96) skewX(-3deg)}to{transform:scale(.97,1.05) skewX(3deg)}}
+.api circle{animation:percik 2.2s ease-out infinite}.api .p2{animation-delay:-1.1s}@keyframes percik{from{transform:translateY(14px);opacity:1}to{transform:translateY(-22px);opacity:0}}
+.api.mati svg{filter:grayscale(1);opacity:.45}.api.mati *{animation:none}
+progress{display:block;width:calc(100% - 28px);margin:4px 14px;height:10px;accent-color:#f26a00}
+.angka{display:flex;margin:12px 14px;background:var(--kartu);border-radius:18px;padding:12px}.angka div{flex:1;display:grid;justify-items:center}.angka b{font-size:22px}.angka small{color:var(--redup)}
+.kisi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:8px 14px}
+.kisi>div{display:grid;justify-items:center;background:var(--kartu);border-radius:20px;padding:16px 8px;border:2px solid transparent}.kisi>div.kini{border-color:var(--teks)}.kisi .api{width:76px}.kisi small{color:var(--redup);font-size:12px}
