@@ -28,12 +28,20 @@ public class KunciService extends AccessibilityService {
   private void periksa() {
     JSONArray a = baca(this).optJSONArray("apps");
     PowerManager p = (PowerManager) getSystemService(POWER_SERVICE);
-    if (a == null || !p.isInteractive() || terkunci(this) == null) return;
-    for (int i = 0; i < a.length(); i++) if (depan.equals(a.optString(i))) {
-      Intent buka = getPackageManager().getLaunchIntentForPackage(getPackageName());
-      startActivity(buka.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-      return;
-    }
+    if (!p.isInteractive() || terkunci(this) == null) return;
+    if (baca(this).optBoolean("semua")) { if (bolehDikunci(depan)) bukaQuranku(); return; }
+    if (a == null) return;
+    for (int i = 0; i < a.length(); i++) if (depan.equals(a.optString(i))) { bukaQuranku(); return; }
+  }
+  private void bukaQuranku() {
+    startActivity(getPackageManager().getLaunchIntentForPackage(getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+  }
+  /* mode semua aplikasi: telepon, pesan, pengaturan, pemasang, dan layar utama tetap terbuka */
+  private boolean bolehDikunci(String p) {
+    if (p.equals(getPackageName()) || p.matches(".*(dialer|contacts|settings|securitycenter|messaging|\\.mms|telecom|phone$|packageinstaller|launcher|emergency|inputmethod).*")) return false;
+    Intent utama = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+    for (android.content.pm.ResolveInfo r : getPackageManager().queryIntentActivities(utama, 0)) if (p.equals(r.activityInfo.packageName)) return false;
+    return getPackageManager().getLaunchIntentForPackage(p) != null;
   }
   @Override protected void onServiceConnected() { jam.post(ulang); }
   @Override public void onAccessibilityEvent(AccessibilityEvent e) {

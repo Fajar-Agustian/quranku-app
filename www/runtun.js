@@ -1,5 +1,5 @@
 import { api, tingkat, data } from './api.js';
-import { megah, hujan, level } from './megah.js';
+import { megah } from './megah.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 export function minggu() {
   let h = []; try { h = JSON.parse(localStorage.getItem('hari')) || []; } catch {}
@@ -21,9 +21,8 @@ export function rayakan() {
   rol.append(el('b', null, n - 1), el('b', null, n)); angka.append(rol);
   panggung.append(api(naik ? tingkat(n - 1) : t, true), megah(n));
   layar.style.setProperty('--b', t[3]);
-  if (level(n) >= 4) layar.classList.add('agung');
   const lanjut = el('button', 'lanjutkan', 'Lanjutkan'); lanjut.onclick = () => layar.remove();
-  layar.append(hujan(n), el('p', 'balon', naik ? `Apimu naik tingkat: ${t[1]}!` : n === 1 ? 'Streak baru! Baca tiap hari agar makin panjang.' : 'Masya Allah, streak bertambah!'),
+  layar.append(el('p', 'balon', naik ? `Apimu naik tingkat: ${t[1]}!` : n === 1 ? 'Streak baru! Baca tiap hari agar makin panjang.' : 'Masya Allah, streak bertambah!'),
     panggung, angka, el('strong', null, `hari beruntun · ${t[1]}`), minggu(), lanjut);
   document.body.append(layar);
   window.Capacitor?.Plugins?.Haptics?.impact({ style: 'MEDIUM' }).catch(() => {});

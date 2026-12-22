@@ -1,0 +1,48 @@
+/* Gaya iOS: judul besar, chip pil, daftar dengan lingkaran, warna merek hijau */
+:root{--aksen:#1fa855;--chip:#d8fad6;--garis:#e6e6e8}
+body{font-family:-apple-system,BlinkMacSystemFont,Inter,Roboto,system-ui,sans-serif}
+#app h1{font-size:34px;font-weight:800;letter-spacing:-.8px;padding:14px 16px 4px}
+#app .chips{gap:8px;padding:10px 16px;scrollbar-width:none}
+#app .chips button{height:36px;padding:0 15px;font-size:15px;border:1.5px solid var(--garis)}
+#app .chips button.aktif{background:var(--chip);border-color:var(--chip);color:var(--hijautua)}
+#app>.cari{border-radius:99px;margin:8px 16px;width:calc(100% - 32px)}
+#app .baris{position:relative;gap:14px;padding:11px 16px;min-height:76px;border:0;font-size:17px;font-weight:700}
+#app .baris::after{content:"";position:absolute;left:82px;right:0;bottom:0;height:1px;background:var(--garis)}
+#app .baris>span:first-child:not(:only-child){flex:none;width:52px;height:52px;border-radius:50%;background:var(--chip);color:var(--hijautua);display:grid;place-items:center}
+#app .baris small{font-weight:500;font-size:14px;margin-top:2px}
+#app .baris.lanjut{color:var(--aksen)}
+/* Mushaf */
+#app .mbar{background:var(--bg);color:var(--teks);flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 4px}
+#app .mbar button{width:40px;height:40px;border-radius:50%;background:var(--kartu);color:var(--teks);display:grid;place-items:center}
+#app .mbar button:first-child{margin-right:auto}
+#app .mbar button:last-child{background:var(--aksen);color:#fff}
+#app .mbar img{display:none}
+#app .mbar b{order:2;flex:0 0 100%;font-size:34px;font-weight:800;letter-spacing:-.8px}
+#app .msub{background:none;color:var(--redup);padding:4px 16px 10px;gap:8px;justify-content:flex-start}
+#app .msub span{border:1.5px solid var(--garis);border-radius:99px;padding:7px 14px}
+#app .msub span:first-child{background:var(--chip);border-color:var(--chip);color:var(--hijautua)}
+#app .msurah{margin:4px 0 8px;border-radius:18px;background:var(--chip)}
+#app .mnav{padding:16px}
+#app .mnav .pil{background:var(--chip);color:var(--hijautua);border-radius:99px;padding:10px 18px;font-weight:700}
+/* Layar kunci */
+.kunci .lanjutkan{border-radius:99px;background:var(--aksen);color:#fff}
+.kunci .pil{border-radius:99px;background:var(--chip);color:var(--hijautua)}
+body.gelap{--chip:#173d22;--garis:#2c2c2e}
+/* Aksi hadits tidak lagi melayang di tengah layar */
+#app .haksi{position:static;display:flex;gap:8px;margin:0 16px 4px;padding:0;background:none;border:0;box-shadow:none}
+#app .haksi button{flex:none;border:1.5px solid var(--garis);border-radius:99px;padding:8px 16px;font-weight:700}
+#app .hpindah{display:flex;justify-content:space-between;padding:16px}
+#app .hpindah .pil{background:var(--chip);color:var(--hijautua);border-radius:99px;padding:10px 18px;font-weight:700}
+#app .cek:disabled{opacity:.3}
+#app .pintas{grid-template-columns:repeat(3,1fr)}
+/* Api: menyala lewat warna dan pendar, tanpa hiasan */
+.api svg{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--nyala,transparent) 70%,transparent)) drop-shadow(0 0 16px color-mix(in srgb,var(--nyala,transparent) 40%,transparent))!important}
+#app>.megah{margin:12px auto 20px}
+#app>.megah+.apikartu{justify-content:center;text-align:center}
+#app>.megah+.apikartu .api{display:none}
+#app>.megah+.apikartu span{justify-items:center}
+#app progress{appearance:none;display:block;width:calc(100% - 32px);height:8px;margin:0 16px;border:0;border-radius:99px;overflow:hidden;background:var(--garis)}
+#app progress::-webkit-progress-bar{background:var(--garis)}
+#app progress::-webkit-progress-value{background:var(--aksen)}
+#app .dz progress{width:100%;margin:0}
+@media (prefers-reduced-motion:reduce){.api path{animation:none}}

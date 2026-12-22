@@ -15,7 +15,10 @@ jobs:
       - run: test -f www/fonts/lpmq.ttf || (echo "Font lpmq.ttf belum ada" && exit 1)
       - run: test -f www/data/daftar.json || npm run data
       - run: test -d android || npx cap add android
-      - run: echo "{\"repo\":\"$GITHUB_REPOSITORY\"}" > www/versi.json
+      - name: Info versi dan adzan
+        run: |
+          A=$(ls ikon/raw 2>/dev/null | grep -E '^adzan(_subuh)?\.mp3$' | sed 's/\.mp3//; s/.*/"&"/' | paste -sd,)
+          echo "{\"repo\":\"$GITHUB_REPOSITORY\",\"adzan\":[$A]}" > www/versi.json
       - run: npx cap sync android
       - run: python3 scripts/manifest-kunci.py
       - name: Nomor versi dan kunci tetap

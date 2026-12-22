@@ -1,6 +1,8 @@
 import { cekVersi } from './pembaruan.js';
-import { halamanKuis } from './kuis.js';
 import { halamanKunci, cekKunci, sinkron } from './kunci.js';
+import * as ibadah from './ibadah.js';
+import { halamanPanduan, terapkanTajwid } from './panduan.js';
+import { perKata } from './perkata.js';
 import { tajwid } from './tajwid.js';
 import * as v2 from './v2.js';
 import { pasangIkuti } from './ikuti.js';
@@ -102,6 +104,7 @@ async function halamanSurah(no, keAyat) {
     }),
     ikon('M6 5l6 6 6-6M6 13l6 6 6-6', 'Gulir otomatis', v2.gulirOtomatis),
     ikon('M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14', 'Tampilkan terjemahan', () => { atur.arti = !atur.arti; terapkan(); }),
+    ikon('M3 7h7v10H3zM14 7h7v10h-7z', 'Arti per kata', () => { atur.kata = !atur.kata; simpan('atur', atur); halamanSurah(no); }),
     ikon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2', 'Pengaturan', bukaAtur));
   const sub = el('div', 'sub');
   const info = a => sub.textContent = `Halaman ${posisi(meta.halaman, no, a)}  ·  Juz ${posisi(meta.juz, no, a)}`;
@@ -134,6 +137,7 @@ async function halamanSurah(no, keAyat) {
     app.append(baris); pantau.observe(baris);
   });
   pasangIkuti(no, app);
+  if (atur.kata) perKata(no, app);
   keAyat ? document.getElementById(`a${keAyat}`)?.scrollIntoView() : app.scrollTo(0, 0);
 }
 
@@ -155,13 +159,13 @@ async function rute() {
       return location.replace(`#/${s}/${a}`);
     }
     if (bagian === 'm') await v3.mushaf(ayat, ctx);
-    else if (bagian === 'kuis') halamanKuis(meta);
+    else if (bagian === 'tajwid') halamanPanduan(muat);
     else if (bagian === 'kunci') await halamanKunci();
     else if (bagian === 'atur') v3.pengaturan(ctx);
     else if (bagian === 'beranda') v3.beranda(ctx);
     else if (bagian === 'streak') halamanStreak();
-    else if (bagian === 'dzikir') v4.dzikir(location.hash.split('/')[2]);
-    else if (bagian === 'doa') await v4.doa(Number.isNaN(ayat) ? null : ayat);
+    else if (bagian === 'dzikir') ibadah.dzikir(location.hash.split('/')[2]);
+    else if (bagian === 'doa') await ibadah.doa(Number.isNaN(ayat) ? null : ayat);
     else if (bagian === 'playlist') daftarPutar.halaman(meta);
     else if (bagian === 'profil') v3.halamanProfil();
     else if (bagian === 'sholat') v2.halamanSholat();
@@ -179,8 +183,11 @@ window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
   else if (location.hash.length > 2) location.hash = '#/';
   else window.Capacitor.Plugins.App.exitApp();
 });
-addEventListener('hashchange', rute);
-terapkan(); if (!location.hash) history.replaceState(null, '', '#/beranda'); rute().then(() => sambut()); v3.jadwalkan(false);
+addEventListener('hashchange', () => {
+  if (!document.startViewTransition) return rute();
+  document.startViewTransition(() => Promise.race([rute(), new Promise(ok => setTimeout(ok, 80))]));
+});
+terapkanTajwid(); terapkan(); if (!location.hash) history.replaceState(null, '', '#/beranda'); rute().then(() => sambut()); v3.jadwalkan(false);
 const segar = () => { if (!document.hidden) sinkron().then(cekKunci).catch(() => {}); };
-segar(); addEventListener('visibilitychange', segar); addEventListener('hashchange', segar); setInterval(() => cekKunci().catch(() => {}), 30000);
+segar(); addEventListener('visibilitychange', segar); setInterval(() => cekKunci().catch(() => {}), 30000);
 if (localStorage.getItem('beritahu') !== 'false') cekVersi(true);

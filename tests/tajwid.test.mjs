@@ -7,7 +7,7 @@ const utuh = s => tajwid(s).map(p => p.t).join('');
 for (const [nama, s, hasil] of [
   ['qalqalah', 'يَقْعَ', ['qalqalah']],
   ['bilaghunnah', 'تٌ رَّ', ['bila']],
-  ['bighunnah', 'ءً مُّ', ['ghunnah']],
+  ['bighunnah', 'ءً مُّ', ['bighunnah']],
   ['iqlab', 'مُنْبَ', ['iqlab']],
   ['ikhfa', 'مِنْ كَ', ['ikhfa']],
   ['izhar', 'مِنْ عَ', []],

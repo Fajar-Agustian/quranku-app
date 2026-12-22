@@ -1,4 +1,4 @@
-import { ceklis } from './ibadah.js';
+import { ceklis } from './ceklis.js';
 import { waktuSholat } from './sholat.js';
 const app = document.getElementById('app'), pemain = document.getElementById('pemain');
 const el = (tag, cls, teks) => { const e = document.createElement(tag); if (cls) e.className = cls; if (teks != null) e.textContent = teks; return e; };
@@ -39,7 +39,6 @@ export function tab(bagian) {
 
 /* Animasi: muncul saat digulir */
 const tampil = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
-  e.target.style.transitionDelay = `${Math.min(i, 6) * 45}ms`;
   e.target.classList.add('tampil'); tampil.unobserve(e.target);
 }));
 export function animasikan() {
@@ -138,9 +137,7 @@ export function halamanSholat() {
   kepala('Waktu Sholat');
   app.append(el('p', 'sub', `${lok.nama} · ${new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}`));
   const kini = new Date(), daftar = waktuSholat(kini, lok.lat, lok.lng);
-  const lanjut = daftar.find(([n, t]) => n !== 'Terbit' && t > kini)?.[0] ?? 'Subuh';
-  const target = daftar.find(([n, t]) => n === lanjut && t > kini)?.[1]
-    ?? waktuSholat(new Date(Date.now() + 864e5), lok.lat, lok.lng)[0][1];
+  const [lanjut, target] = [0, 1, 2].flatMap(i => waktuSholat(new Date(Date.now() + i * 864e5), lok.lat, lok.lng)).find(([n, t]) => n !== 'Terbit' && t > kini);
   const jam = t => t.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   const sisa = el('small'), hero = el('div', 'hero utama'), kartu = el('section', 'grup');
   hero.append(el('small', null, 'Sholat berikutnya'), el('b', null, `${lanjut} ${jam(target)}`), sisa);
@@ -151,15 +148,11 @@ export function halamanSholat() {
     sisa.textContent = `${Math.floor(m / 60)} jam ${m % 60} menit lagi`;
   };
   clearInterval(jeda); hitung(); jeda = setInterval(() => sisa.isConnected ? hitung() : clearInterval(jeda), 15000);
-  for (const [nama, t] of daftar) {
-    const b = el('div', `baris${nama === lanjut ? ' berikut' : ''}`);
-    b.append(el('span', null, { Subuh: '🌌', Terbit: '🌅', Dzuhur: '☀️', Ashar: '🌤️', Maghrib: '🌇', Isya: '🌙' }[nama]), el('span', null, nama), el('b', null, t.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })));
-    kartu.append(b);
-  }
-  app.append(ceklis());
+  kartu.append(ceklis(lok));
   const pilih = el('select', 'cari'); pilih.append(new Option('Pilih kota', ''), ...Object.keys(KOTA).map(k => new Option(k)));
   pilih.onchange = () => { const k = KOTA[pilih.value]; if (k) pakai({ nama: pilih.value, lat: k[0], lng: k[1] }); };
-  const gps = tombol('cari', 'Pakai lokasi saya', async () => {
+  const gps = tombol('cari', lok.nama === 'Lokasi saya' ? '✓ Sudah berada di lokasi Anda' : 'Pakai lokasi saya', async () => {
+    gps.textContent = 'Mencari lokasi…';
     try {
       const p = asli() ? await cap().Plugins.Geolocation.getCurrentPosition()
         : await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no));

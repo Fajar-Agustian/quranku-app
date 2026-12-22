@@ -2,7 +2,6 @@
 import { tajwid } from './tajwid.js';
 import { kartuQori, mulaiNanti } from './playlist.js';
 import { sambut } from './sambutan.js';
-import { bawel } from './ibadah.js';
 import { waktuSholat } from './sholat.js';
 import { ekspor, impor } from './v4.js';
 import { kartu as kartuApi } from './api.js';
@@ -27,15 +26,17 @@ export function streak() {
   return n;
 }
 
-const ikon = (nama, d, aksi) => { const b = tombol('mikon', null, aksi); b.ariaLabel = nama; b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`; return b; };
 export async function mushaf(no, { meta, muat, posisi }) {
   no = Math.min(Math.max(no || 1, 1), meta.halaman.length);
   const [s0, a0] = meta.halaman[no - 1], akhir = meta.halaman[no] ?? [115, 1];
   const basmalah = (await muat(1)).ayat[0][0], kepala = el('div', 'mbar'), isi = el('div', 'mushaf');
   const pindah = n => { if (n >= 1 && n <= meta.halaman.length) location.hash = `#/m/${n}`; };
-  kepala.append(tombol('', '‹', () => location.hash = '#/'), el('b', null, `Halaman ${no}`), ikon('Lompat ke halaman', 'M14 5a7 7 0 1 0 0 14M13 9h8M13 12h8M13 15h8', () => pindah(Number(prompt(`Ke halaman (1–${meta.halaman.length})`, no)))),
-    ikon('Daftar surah', 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01', () => location.hash = '#/'),
-    ikon('Pengaturan', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', () => location.hash = '#/atur'));
+  const logo = el('img'); logo.src = 'ikon.png'; logo.alt = '';
+  const ikon = (label, d, aksi) => { const b = tombol('', '', aksi); b.ariaLabel = label; b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`; return b; };
+  kepala.append(ikon('Kembali', 'M15 5l-7 7 7 7', () => location.hash = '#/'), logo, el('b', null, `Halaman ${no}`),
+    ikon('Lompat halaman', 'M5 12h12m-4-5 5 5-5 5M4 5v14', () => { const n = parseInt(prompt(`Halaman 1–${meta.halaman.length}`), 10); if (n) pindah(n); }),
+    ikon('Daftar surah', 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', () => location.hash = '#/'),
+    ikon('Pengaturan', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2', () => location.hash = '#/atur'));
   const sub = el('div', 'msub'); sub.append(el('span', null, `Surah ${s0}: ${meta.surah[s0 - 1].nama}`), el('span', null, `Juz ${posisi(meta.juz, s0, a0)}`));
   for (let s = s0; s <= Math.min(akhir[0], 114); s++) {
     const d = await muat(s), dari = s === s0 ? a0 : 1, sampai = s === akhir[0] ? akhir[1] - 1 : d.ayat.length;
@@ -70,13 +71,13 @@ export function pengaturan({ atur, terapkan, }) {
     ...grup('Tampilan',
       baris('Mode baca', opsi([['arti', 'Per ayat + terjemah'], ['mushaf', 'Mushaf']], atur.mode ?? 'arti', set('mode'))),
       baris('Ukuran huruf', geser),
-      ...[['tajwid', 'Warna tajwid'], ['arti', 'Terjemahan'], ['gelap', 'Mode gelap']].map(([k, n]) => baris(n, saklar(atur[k], set(k))))),
+      ...[['tajwid', 'Warna tajwid'], ['arti', 'Terjemahan'], ['kata', 'Arti per kata'], ['gelap', 'Mode gelap']].map(([k, n]) => baris(n, saklar(atur[k], set(k))))),
     el('p', 'judul', 'Pilih qori'), kartuQori(() => { mulaiNanti(); location.hash = '#/playlist'; }),
     ...grup('Pengingat',
       baris('Notifikasi waktu sholat', saklar(p.sholat, ubah('sholat'))),
       baris('Pengingat baca harian', isian('time', p.baca ?? '', ubah('baca')))),
     status,
-    ...grup('Ibadah', baris('Kunci aplikasi saat waktu sholat', tombol('pil', 'Atur', () => location.hash = '#/kunci'))),
+    ...grup('Ibadah', baris('Panduan tajwid', tombol('pil', 'Buka', () => location.hash = '#/tajwid')), baris('Kunci aplikasi saat waktu sholat', tombol('pil', 'Atur', () => location.hash = '#/kunci'))),
     ...grup('Pembaruan',
       baris('Cari versi baru', tombol('pil', 'Periksa', async e => { const b = e.currentTarget; b.textContent = 'Memeriksa…'; await cekVersi(); b.textContent = 'Periksa'; })),
       baris('Beri tahu saat ada pembaruan', saklar(baca('beritahu', true), v => simpan('beritahu', v)))),
@@ -94,16 +95,18 @@ export async function jadwalkan(minta) {
     if (izin.display !== 'granted' && minta) izin = await N.requestPermissions();
     if (izin.display !== 'granted') return 'Izin notifikasi belum diberikan.';
     const lama = await N.getPending(); if (lama.notifications.length) await N.cancel(lama);
-    const p = baca('ingat', {}), semua = [];
+    const p = baca('ingat', {}), semua = [], mati = baca('adzanMati', []);
+    const { adzan = [] } = await fetch('versi.json').then(r => r.json()).catch(() => ({}));
+    for (const a of adzan) await N.createChannel({ id: a, name: a === 'adzan_subuh' ? 'Adzan Subuh' : 'Adzan', importance: 5, sound: `${a}.mp3`, vibration: true });
     const harian = (id, jam, title, body) => { if (!/^\d\d:\d\d$/.test(jam)) return; const [hour, minute] = jam.split(':').map(Number); semua.push({ id, title, body, schedule: { on: { hour, minute }, allowWhileIdle: true } }); };
     harian(1, p.baca, '📖 Waktunya mengaji', 'Lanjutkan bacaanmu hari ini, walau satu ayat.');
     if (p.sholat) {
       const l = baca('lokasi', { lat: -6.2, lng: 106.82 });
       for (let d = 0; d < 7; d++) waktuSholat(new Date(Date.now() + d * 864e5), l.lat, l.lng).forEach(([nama, at], i) => {
-        if (nama !== 'Terbit' && at > new Date()) semua.push({ id: 100 + d * 10 + i, title: `🕌 Saatnya sholat ${nama}`, body: `Sudah masuk waktu ${nama}. Yuk, sholat dulu.`, schedule: { at, allowWhileIdle: true } });
+        const suara = nama === 'Subuh' && adzan.includes('adzan_subuh') ? 'adzan_subuh' : adzan[0];
+        if (nama !== 'Terbit' && !mati.includes(nama) && at > new Date()) semua.push({ ...(suara && { channelId: suara, sound: `${suara}.mp3` }), id: 100 + d * 10 + i, title: `🕌 Saatnya sholat ${nama}`, body: `Sudah masuk waktu ${nama}. Yuk, sholat dulu.`, schedule: { at, allowWhileIdle: true } });
       });
     }
-    semua.push(...bawel(waktuSholat, baca('lokasi', { lat: -6.2, lng: 106.82 })));
     semua.forEach(x => Object.assign(x, { smallIcon: 'ic_stat_quranku', iconColor: '#17602F' }));
     if (semua.length) await N.schedule({ notifications: semua });
     return `${semua.length} pengingat dijadwalkan.`;
@@ -136,7 +139,7 @@ export function beranda({ meta }) {
     t.append(el('small', null, `Lanjutkan dari ayat ${a[1]}`)); b.append(t, el('i', null, '▶')); app.append(b);
   }
   const menu = el('div', 'pintas');
-  for (const [n, t, d] of [['Kuis', '#/kuis', 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18v.5'], ['Dzikir', '#/dzikir', 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v8M8 12h8'], ['Doa', '#/doa', 'M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 20z'], ['Murottal', '#/playlist', 'M9 18V6l10-2v12M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0zM19 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0z']]) {
+  for (const [n, t, d] of [['Dzikir', '#/dzikir', 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v8M8 12h8'], ['Doa', '#/doa', 'M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 20z'], ['Murottal', '#/playlist', 'M9 18V6l10-2v12M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0zM19 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0z']]) {
     const b = tombol('', null, () => location.hash = t); b.append(garis(d), el('span', null, n)); menu.append(b);
   }
   const h = el('div', 'hadits ringkas', 'Memuat…');

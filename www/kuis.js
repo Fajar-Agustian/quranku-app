@@ -1,6 +1,7 @@
 // Kuis: soal disusun sistem dari bank soal tetap + data surah. Tanpa AI, bisa offline.
 import { api, tingkat } from './api.js';
 import { soalAI, kunci, aturKunci } from './soal-ai.js';
+import { oc } from './oc.js';
 const app = document.getElementById('app');
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const tombol = (c, x, f) => { const b = el('button', c, x); b.onclick = f; return b; };
@@ -61,7 +62,7 @@ function main(meta, level, soal = buat(level, meta.surah)) {
     bar.max = soal.length; bar.value = i;
     const x = tombol('', '✕', tutup); x.ariaLabel = 'Keluar';
     kepala.append(x, bar, el('b', null, `♥ ${nyawa}`));
-    const tokoh = el('div', 'tokoh'), balon = el('p', 'balon', q.t); tokoh.append(api(tingkat(1)), balon);
+    const tokoh = el('div', 'tokoh'), balon = el('p', 'balon', q.t); tokoh.append(oc('mungil'), balon);
     const periksa = tombol('lanjutkan', 'Periksa', () => {
       const betul = q.susun ? jawab.join(' ') === q.susun.join(' ') : jawab[0] === q.benar;
       betul ? benar++ : nyawa--;
@@ -89,7 +90,7 @@ function main(meta, level, soal = buat(level, meta.surah)) {
     kaki.append(periksa); layar.replaceChildren(kepala, badan, kaki);
   };
   const selesai = () => {
-    const akhir = el('div', 'kbadan akhir');
+    const akhir = el('div', 'kbadan hasilk');
     akhir.append(api(tingkat(nyawa ? 30 : 1), !nyawa), el('h1', null, nyawa ? 'Kuis selesai!' : 'Nyawa habis'), el('p', null, `${benar} dari ${soal.length} soal benar · level ${level}`),
       tombol('lanjutkan', 'Main lagi', () => { tutup(); mulai(meta, level, app.querySelector('.sub')); }), tombol('', 'Keluar', tutup));
     layar.replaceChildren(akhir);

@@ -33,7 +33,7 @@ async function daftarKitab() {
         if (location.hash === '#/hadits') daftarKitab();
       } catch { b.disabled = false; b.textContent = 'Ulangi'; }
     });
-    kotak.append(baris(i + 1, nama, punya ? 'Terpasang' : 'Baca online', () => location.hash = `#/hadits/${id}`), b);
+    kotak.append(baris(i + 1, nama, punya ? 'Terpasang' : 'Baca online', () => location.hash = `#/hadits/${id}`), b); if (punya) kotak.classList.add('ada');
     app.append(kotak);
   });
 }
@@ -87,6 +87,7 @@ function detail(id, bab, list, ke, kitab) {
     const text = `${arab}\n\n${arti}\n\n(${KITAB[id]} no. ${n})`, S = window.Capacitor?.Plugins?.Share;
     (S ? S.share({ text }) : navigator.clipboard.writeText(text)).catch(() => {});
   });
-  const aksi = el('div', 'haksi'); aksi.append(tombol('', '‹ Sebelum', pergi(ke - 1)), bintangi, bagi, tombol('', 'Lanjut ›', pergi(ke + 1)));
-  app.replaceChildren(atas(`${KITAB[id]} · ${n}`, kitab, `#/hadits/${id}/${bab}`), info, lipat('teks Arab', a), a, lipat('terjemah', t), t, aksi);
+  const aksi = el('div', 'haksi'); aksi.append(bintangi, bagi);
+  const pindah = el('div', 'hpindah'); pindah.append(tombol('pil', '‹ Sebelum', pergi(ke - 1)), tombol('pil', 'Lanjut ›', pergi(ke + 1)));
+  app.replaceChildren(atas(`${KITAB[id]} · ${n}`, kitab, `#/hadits/${id}/${bab}`), info, aksi, lipat('teks Arab', a), a, lipat('terjemah', t), t, pindah);
 }

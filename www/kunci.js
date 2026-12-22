@@ -1,5 +1,7 @@
 // Kunci waktu sholat: aplikasi pilihan ditahan sampai sholat ditandai.
 import { waktuSholat } from './sholat.js';
+import { centang } from './ceklis.js';
+import { oc } from './oc.js';
 const app = document.getElementById('app');
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const tombol = (c, x, f) => { const b = el('button', c, x); b.onclick = f; return b; };
@@ -22,8 +24,8 @@ export async function cekKunci() {
   if (!s.nama) return;
   const layar = el('div', 'kunci baru'), kotak = el('div');
   const pilih = async ubah => { await sinkron(ubah); layar.remove(); };
-  kotak.append(el('h2', null, `Waktunya sholat ${s.nama} 🕌`), el('p', null, 'Aplikasi pilihanmu ditahan dulu sampai kamu sholat.'),
-    tombol('lanjutkan', 'Sudah sholat', () => pilih({ selesai: s.mulai, sudah: data().sudah + 1 })),
+  kotak.append(oc('mungil', false, 'doa'), el('h2', null, `Waktunya sholat ${s.nama} 🕌`), el('p', null, 'Aplikasi pilihanmu ditahan dulu sampai kamu sholat.'),
+    tombol('lanjutkan', 'Sudah sholat', () => (centang(s.nama, true), pilih({ selesai: s.mulai, sudah: data().sudah + 1 }))),
     tombol('pil', 'Ingatkan 10 menit lagi', () => pilih({ tunda: Date.now() + 6e5 })),
     tombol('', 'Lewati darurat', () => confirm('Lewati kunci kali ini? Akan dicatat sebagai dilewati.') && pilih({ selesai: s.mulai, lewat: data().lewat + 1 })));
   layar.append(kotak); document.body.append(layar);
@@ -40,7 +42,9 @@ export async function halamanKunci() {
   const tombolIzin = tombol('pil', izin ? 'Izin aktif ✓' : 'Beri izin Aksesibilitas', () => {
     if (confirm('Quranku hanya melihat nama aplikasi yang dibuka, tidak membaca isi layar. Buka pengaturan Aksesibilitas, lalu nyalakan "Kunci Sholat Quranku".')) P.bukaIzin();
   });
-  app.append(nyala, tombolIzin, el('p', 'sub', 'Sedang haid atau berhalangan? Matikan dulu saklarnya.'), el('p', 'judul', 'Aplikasi yang dikunci'));
+  const semua = el('label', 'set', 'Kunci semua aplikasi'), sk = el('input', 'saklar'); sk.type = 'checkbox'; sk.checked = !!d.semua;
+  sk.onchange = () => sinkron({ semua: sk.checked }); semua.append(sk);
+  app.append(nyala, semua, el('p', 'sub', 'Telepon, pesan, pengaturan, dan layar utama tetap bisa dibuka untuk keadaan darurat.'), tombolIzin, el('p', 'sub', 'Sedang haid atau berhalangan? Matikan dulu saklarnya.'), el('p', 'judul', 'Atau pilih aplikasi tertentu'));
   const pilih = new Set(d.apps);
   for (const [id, nama] of Object.entries(apps).sort((a, b) => a[1].localeCompare(b[1]))) {
     const l = el('label', 'set', nama), k = el('input'); k.type = 'checkbox'; k.checked = pilih.has(id);

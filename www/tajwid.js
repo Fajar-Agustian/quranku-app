@@ -40,10 +40,10 @@ export function tajwid(teks) {
     if (j < 0) return;
     const h = g[j].b, bedaKata = g[j].kata !== x.kata;
     if (mimMati) {
-      if (h === 'ب') warnai('ikhfa', i, j);
-      else if (h === 'م') warnai('ghunnah', i, j);
+      if (h === 'ب') warnai('syafawi', i, j);
+      else if (h === 'م') warnai('mimi', i, j);
     } else if (h === 'ب') warnai('iqlab', i, j);
-    else if ('ينمويی'.includes(h)) { if (bedaKata) warnai('ghunnah', i, j); }
+    else if ('ينمويی'.includes(h)) { if (bedaKata) warnai('bighunnah', i, j); }
     else if ('لر'.includes(h)) { if (bedaKata) warnai('bila', i, j); }
     else if (!TENGGOROKAN.includes(h)) warnai('ikhfa', i, j);
   });
