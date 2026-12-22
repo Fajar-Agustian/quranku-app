@@ -1,7 +1,7 @@
 // Streak api: abu sebelum membaca hari ini, menyala sesudahnya.
 const app = document.getElementById('app');
 const el = (tag, cls, teks) => { const e = document.createElement(tag); if (cls) e.className = cls; if (teks != null) e.textContent = teks; return e; };
-const TINGKAT = [[1, 'Percikan', '#f5a800', '#ffd84d'], [7, 'Nyala', '#f26a00', '#ffb02e'], [14, 'Kobar', '#e0261b', '#ff8a1f'], [30, 'Pelita', '#d81b60', '#ffb300'], [60, 'Cahaya', '#8e24aa', '#ff6ec7'], [100, 'Samudra', '#0d67d6', '#3fd6ff'], [180, 'Bintang', '#4a22c9', '#b07cff'], [365, 'Purnama', '#b8860b', '#ffe27a']];
+const TINGKAT = [[1, 'Percikan', '#f5a800', '#ffd84d'], [7, 'Nyala', '#f26a00', '#ffb02e'], [14, 'Kobar', '#e0261b', '#ff8a1f'], [30, 'Pelita', '#d81b60', '#ffb300'], [60, 'Cahaya', '#8e24aa', '#ff6ec7'], [100, 'Samudra', '#0d67d6', '#3fd6ff'], [180, 'Bintang', '#4a22c9', '#b07cff'], [365, 'Purnama', '#b8860b', '#ffe27a'], [500, 'Meteor', '#ff3d00', '#ffea00'], [750, 'Komet', '#00897b', '#b2ff59'], [1000, 'Aurora', '#00bfa5', '#d500f9'], [1500, 'Nebula', '#4a148c', '#ff4081'], [2000, 'Galaksi', '#1a237e', '#7c4dff'], [3000, 'Supernova', '#d50000', '#fff176'], [4000, 'Zamrud', '#00695c', '#69f0ae'], [5000, 'Safir', '#0d47a1', '#40c4ff'], [6000, 'Yaqut', '#880e4f', '#ff5252'], [7500, 'Mutiara', '#90a4ae', '#ffffff'], [10000, 'Cahaya Abadi', '#ff8f00', '#ffffff']];
 const hariDari = () => { try { const h = JSON.parse(localStorage.getItem('hari')); return Array.isArray(h) ? h : []; } catch { return []; } };
 const kunci = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 export function data() {
@@ -13,8 +13,9 @@ export function data() {
   return { kini, sudah, panjang, total: h.size };
 }
 const tingkat = n => TINGKAT.findLast(t => n >= t[0]) ?? TINGKAT[0];
-function api([, , luar, dalam], mati) {
+export function api([, , luar, dalam], mati) {
   const d = el('div', `api${mati ? ' mati' : ''}`);
+  if (!mati && luar) d.dataset.luar = luar;
   d.innerHTML = `<svg viewBox="0 0 100 120" aria-hidden="true">
 <path class="l1" fill="${luar}" d="M50 6C58 28 84 42 82 76C80 101 66 112 50 112S20 101 18 76C17 58 27 48 33 36C36 48 41 52 45 54C40 36 43 20 50 6Z"/>
 <path class="l2" fill="${dalam}" d="M52 42C58 58 72 66 70 85C68 101 60 108 50 108S31 101 30 86C30 72 39 66 43 57C45 66 49 69 52 70C49 60 49 52 52 42Z"/>

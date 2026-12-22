@@ -1,5 +1,7 @@
 // Mushaf, pengaturan, beranda, profil, pengingat.
 import { tajwid } from './tajwid.js';
+import { kartuQori, mulaiNanti } from './playlist.js';
+import { sambut } from './sambutan.js';
 import { waktuSholat } from './sholat.js';
 import { ekspor, impor } from './v4.js';
 import { kartu as kartuApi } from './api.js';
@@ -11,10 +13,9 @@ const simpan = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); ret
 const isian = (tipe, nilai, ubah) => { const i = el('input'); i.type = tipe; if (tipe === 'checkbox') i.checked = nilai; else i.value = nilai; i.onchange = () => ubah(tipe === 'checkbox' ? i.checked : i.value); return i; };
 const opsi = (daftar, nilai, ubah) => { const s = el('select'); for (const [v, t] of daftar) s.append(new Option(t, v)); s.value = nilai; s.onchange = () => ubah(s.value); return s; };
 const baris = (nama, isi) => { const l = el('label', 'set', nama); l.append(isi); return l; };
-export const QORI = [['01', 'Abdullah Al-Juhany'], ['02', 'Abdul Muhsin Al-Qasim'], ['03', 'Abdurrahman As-Sudais'], ['04', 'Ibrahim Al-Dossari'], ['05', 'Misyari Rasyid Al-Afasi']];
 
 const hari = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-export function catatBaca() { const h = baca('hari', []); if (!h.includes(hari())) simpan('hari', [...h.slice(-2000), hari()]); }
+export function catatBaca() { const h = baca('hari', []); if (!h.includes(hari())) simpan('hari', [...h.slice(-11000), hari()]); }
 export function streak() {
   const h = new Set(baca('hari', [])), d = new Date(); let n = 0;
   if (!h.has(hari(d))) d.setDate(d.getDate() - 1);
@@ -47,32 +48,31 @@ export async function mushaf(no, { meta, muat, posisi }) {
   let x, y;
   isi.ontouchstart = e => ({ clientX: x, clientY: y } = e.touches[0]);
   isi.ontouchend = e => { const t = e.changedTouches[0], dx = t.clientX - x; if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(t.clientY - y)) pindah(no + (dx > 0 ? 1 : -1)); };
-  app.replaceChildren(kepala, sub, isi, nav); scrollTo(0, 0);
+  app.replaceChildren(kepala, sub, isi, nav); app.scrollTo(0, 0);
   simpan('akhir', [s0, a0]); catatBaca();
 }
 
-export function pengaturan({ atur, terapkan, meta, putar }) {
+export function pengaturan({ atur, terapkan, }) {
   const set = k => v => { atur[k] = v; terapkan(); };
   const geser = isian('range', atur.skala, v => set('skala')(Number(v))); geser.min = .8; geser.max = 1.6; geser.step = .1; geser.value = atur.skala;
   const p = baca('ingat', {}), ubah = k => async v => { p[k] = v; simpan('ingat', p); status.textContent = await jadwalkan(true); };
   const status = el('p', 'sub');
-  const terakhir = meta.surah[(baca('akhir')?.[0] ?? 1) - 1] ?? meta.surah[0];
+  const grup = (judul, ...isi) => { const g = el('section', 'grup'); g.append(...isi); return [el('p', 'judul', judul), g]; };
+  const saklar = (nilai, ubah) => { const i = isian('checkbox', nilai, ubah); i.className = 'saklar'; return i; };
   app.replaceChildren(tombol('pil balik', '‹ Kembali', () => history.back()), el('h1', null, 'Pengaturan'),
-    el('p', 'judul', 'Tampilan'),
-    baris('Mode baca', opsi([['arti', 'Per ayat + terjemah'], ['mushaf', 'Mushaf']], atur.mode ?? 'arti', set('mode'))),
-    baris('Ukuran huruf', geser),
-    ...[['tajwid', 'Warna tajwid'], ['arti', 'Terjemahan'], ['gelap', 'Mode gelap']].map(([k, n]) => baris(n, isian('checkbox', atur[k], set(k)))),
-    el('p', 'judul', 'Murottal'),
-    baris('Qori', opsi(QORI, baca('qori', '05'), v => simpan('qori', v))),
-    baris(`Surah ${terakhir.nama}`, tombol('pil', 'Buka pemutar', () => putar(terakhir))),
-    el('p', 'judul', 'Pengingat'),
-    baris('Notifikasi waktu sholat', isian('checkbox', p.sholat, ubah('sholat'))),
-    baris('Pengingat baca harian', isian('time', p.baca ?? '', ubah('baca'))),
-    baris('Alarm (mis. tahajud)', isian('time', p.alarm ?? '', ubah('alarm'))),
+    ...grup('Tampilan',
+      baris('Mode baca', opsi([['arti', 'Per ayat + terjemah'], ['mushaf', 'Mushaf']], atur.mode ?? 'arti', set('mode'))),
+      baris('Ukuran huruf', geser),
+      ...[['tajwid', 'Warna tajwid'], ['arti', 'Terjemahan'], ['gelap', 'Mode gelap']].map(([k, n]) => baris(n, saklar(atur[k], set(k))))),
+    el('p', 'judul', 'Pilih qori'), kartuQori(() => { mulaiNanti(); location.hash = '#/playlist'; }),
+    ...grup('Pengingat',
+      baris('Notifikasi waktu sholat', saklar(p.sholat, ubah('sholat'))),
+      baris('Pengingat baca harian', isian('time', p.baca ?? '', ubah('baca')))),
     status,
-    el('p', 'judul', 'Data saya'),
-    baris('Simpan / bagikan cadangan', tombol('pil', 'Ekspor', ekspor)),
-    baris('Pulihkan dari file', tombol('pil', 'Impor', impor)));
+    ...grup('Bantuan', baris('Kenalan dengan fitur', tombol('pil', 'Putar ulang', () => sambut(true)))),
+    ...grup('Data saya',
+      baris('Simpan / bagikan cadangan', tombol('pil', 'Ekspor', ekspor)),
+      baris('Pulihkan dari file', tombol('pil', 'Impor', impor))));
 }
 
 export async function jadwalkan(minta) {
@@ -86,7 +86,6 @@ export async function jadwalkan(minta) {
     const p = baca('ingat', {}), semua = [];
     const harian = (id, jam, title, body) => { if (!/^\d\d:\d\d$/.test(jam)) return; const [hour, minute] = jam.split(':').map(Number); semua.push({ id, title, body, schedule: { on: { hour, minute }, allowWhileIdle: true } }); };
     harian(1, p.baca, 'Waktunya mengaji', 'Lanjutkan bacaanmu hari ini.');
-    harian(2, p.alarm, 'Alarm', 'Waktunya bangun.');
     if (p.sholat) {
       const l = baca('lokasi', { lat: -6.2, lng: 106.82 });
       for (let d = 0; d < 7; d++) waktuSholat(new Date(Date.now() + d * 864e5), l.lat, l.lng).forEach(([nama, at], i) => {
@@ -107,15 +106,30 @@ async function haditsHarian() {
 const gambar = (src, cls) => { const d = el('div', cls); if (/^data:image\/jpeg;base64,/.test(src)) d.style.backgroundImage = `url(${src})`; return d; };
 const profil = () => baca('profil', {});
 
+const garis = d => { const s = el('span', 'ikonu'); s.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`; return s; };
 export function beranda({ meta }) {
-  const p = profil(), a = baca('akhir'), atas = el('div', 'sapa'), h = el('div', 'hadits', 'Memuat…');
-  atas.append(gambar(p.foto, 'avatar'), el('b', null, p.nama || 'Sahabat Quran'));
-  app.replaceChildren(el('h1', null, 'Beranda'), atas, kartuApi());
-  if (meta.surah[a?.[0] - 1]) app.append(tombol('pil', `Lanjutkan ${meta.surah[a[0] - 1].nama} : ${a[1]}`, () => location.hash = `#/${a[0]}/${a[1]}`));
-  const menu = el('div', 'ubin');
-  for (const [n, t] of [['Dzikir', '#/dzikir'], ['Doa', '#/doa']]) menu.append(tombol('', n, () => location.hash = t));
-  app.append(menu, el('p', 'judul', 'Hadits hari ini'), h);
-  haditsHarian().then(x => h.replaceChildren(...(x ? [el('small', null, `No. ${x[0]}`), el('p', 'arti', x[2])] : [tombol('pil', 'Instal satu kitab hadits dulu', () => location.hash = '#/hadits')])))
+  const p = profil(), a = baca('akhir'), atas = el('header', 'sapa'), teks = el('div');
+  teks.append(el('small', null, new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })), el('h1', null, 'Beranda'));
+  const foto = tombol('avatarb', null, () => location.hash = '#/profil'); foto.ariaLabel = 'Profil'; foto.append(gambar(p.foto, 'avatar'));
+  atas.append(teks, foto);
+  const l = baca('lokasi', { nama: 'Jakarta', lat: -6.2, lng: 106.82 }), kini = new Date();
+  const cari = t => waktuSholat(t, l.lat, l.lng).find(([n, w]) => n !== 'Terbit' && w > kini);
+  const [ns, ws] = cari(kini) ?? cari(new Date(Date.now() + 864e5));
+  const sholat = tombol('utama', null, () => location.hash = '#/sholat');
+  sholat.append(el('small', null, `Sholat berikutnya · ${l.nama ?? 'Jakarta'}`), el('b', null, `${ns} ${ws.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`));
+  app.replaceChildren(atas, sholat);
+  if (meta.surah[a?.[0] - 1]) {
+    const b = tombol('lanjutb', null, () => location.hash = `#/${a[0]}/${a[1]}`), t = el('span', null, meta.surah[a[0] - 1].nama);
+    t.append(el('small', null, `Lanjutkan dari ayat ${a[1]}`)); b.append(t, el('i', null, '▶')); app.append(b);
+  }
+  const menu = el('div', 'pintas');
+  for (const [n, t, d] of [['Dzikir', '#/dzikir', 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v8M8 12h8'], ['Doa', '#/doa', 'M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 20z'], ['Murottal', '#/playlist', 'M9 18V6l10-2v12M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0zM19 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0z']]) {
+    const b = tombol('', null, () => location.hash = t); b.append(garis(d), el('span', null, n)); menu.append(b);
+  }
+  const h = el('div', 'hadits ringkas', 'Memuat…');
+  h.onclick = () => h.classList.toggle('ringkas');
+  app.append(menu, kartuApi(), el('p', 'judul', 'Hadits hari ini'), h);
+  haditsHarian().then(x => h.replaceChildren(...(x ? [el('small', null, `No. ${x[0]} · ketuk untuk buka/tutup`), el('p', 'arti', x[2])] : [tombol('pil', 'Instal satu kitab hadits dulu', () => location.hash = '#/hadits')])))
     .catch(() => h.textContent = 'Hadits belum bisa dimuat.');
 }
 

@@ -1,9 +1,12 @@
 import { tajwid } from './tajwid.js';
 import * as v2 from './v2.js';
+import { pasangIkuti } from './ikuti.js';
+import { sambut } from './sambutan.js';
 import * as v3 from './v3.js';
 import * as v4 from './v4.js';
 import { halamanStreak } from './api.js';
 import { halamanHadits } from './hadits.js';
+import * as daftarPutar from './playlist.js';
 const app = document.getElementById('app'), lembar = document.getElementById('lembar');
 const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const simpan = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -79,7 +82,7 @@ function halamanDaftar() {
   }));
   app.replaceChildren(el('h1', null, "Al-Qur'an"), cari, saringan);
   if (akhir) app.append(tombol('baris lanjut', `Lanjutkan: ${meta.surah[akhir[0] - 1].nama} ayat ${akhir[1]}`, () => location.hash = `#/${akhir[0]}/${akhir[1]}`));
-  app.append(isi); gambar(); scrollTo(0, 0);
+  app.append(isi); gambar(); app.scrollTo(0, 0);
 }
 
 async function halamanSurah(no, keAyat) {
@@ -127,7 +130,8 @@ async function halamanSurah(no, keAyat) {
     baris.append(nomor, p, el('p', 'arti', arti));
     app.append(baris); pantau.observe(baris);
   });
-  keAyat ? document.getElementById(`a${keAyat}`)?.scrollIntoView() : scrollTo(0, 0);
+  pasangIkuti(no, app);
+  keAyat ? document.getElementById(`a${keAyat}`)?.scrollIntoView() : app.scrollTo(0, 0);
 }
 
 const bukaAtur = () => location.hash = '#/atur';
@@ -143,12 +147,17 @@ async function rute() {
     const ctx = { meta, muat, posisi, atur, terapkan, putar };
     if (atur.mode === 'mushaf' && !lewatiMushaf && meta.surah[no - 1]) return location.replace(`#/m/${posisi(meta.halaman, no, ayat || 1)}`);
     if (meta.surah[no - 1]) lewatiMushaf = false;
+    if (bagian === 'm' && atur.mode !== 'mushaf') {
+      const [s, a] = meta.halaman[Math.min(Math.max(ayat || 1, 1), meta.halaman.length) - 1];
+      return location.replace(`#/${s}/${a}`);
+    }
     if (bagian === 'm') await v3.mushaf(ayat, ctx);
     else if (bagian === 'atur') v3.pengaturan(ctx);
     else if (bagian === 'beranda') v3.beranda(ctx);
     else if (bagian === 'streak') halamanStreak();
     else if (bagian === 'dzikir') v4.dzikir(location.hash.split('/')[2]);
     else if (bagian === 'doa') await v4.doa(Number.isNaN(ayat) ? null : ayat);
+    else if (bagian === 'playlist') daftarPutar.halaman(meta);
     else if (bagian === 'profil') v3.halamanProfil();
     else if (bagian === 'sholat') v2.halamanSholat();
     else if (bagian === 'hadits') await halamanHadits(location.hash.slice(2).split('/').slice(1), v2.animasikan);
@@ -166,4 +175,4 @@ window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
   else window.Capacitor.Plugins.App.exitApp();
 });
 addEventListener('hashchange', rute);
-terapkan(); if (!location.hash) history.replaceState(null, '', '#/beranda'); rute(); v3.jadwalkan(false);
+terapkan(); if (!location.hash) history.replaceState(null, '', '#/beranda'); rute().then(() => sambut()); v3.jadwalkan(false);

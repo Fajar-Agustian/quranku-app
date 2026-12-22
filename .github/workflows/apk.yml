@@ -15,6 +15,8 @@ jobs:
       - run: test -f www/data/daftar.json || npm run data
       - run: test -d android || npx cap add android
       - run: npx cap sync android
+      - name: Pasang ikon
+        run: cp -r ikon/. android/app/src/main/res/
       - name: Izin lokasi dan matikan backup
         run: |
           M=android/app/src/main/AndroidManifest.xml

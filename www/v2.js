@@ -7,15 +7,33 @@ const cap = () => window.Capacitor, asli = () => cap()?.isNativePlatform?.();
 /* Tab bawah */
 const IKON = { Beranda: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', "Qur'an": 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14', Hadits: 'M6 3h12v18l-6-4-6 4z', Sholat: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 2', Profil: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-4 4-6 8-6s7 2 8 6' };
 const TUJUAN = { Beranda: '#/beranda', "Qur'an": '#/', Hadits: '#/hadits', Sholat: '#/sholat', Profil: '#/profil' };
+let lensa, pilihan = 0, seret = false;
+const nav = document.getElementById('tab'), nama = Object.keys(TUJUAN);
+const geser = x => lensa.style.transform = `translateX(${x}px)`;
+const lebar = () => (nav.clientWidth - 10) / nama.length;
+const sorot = n => nav.querySelectorAll('button').forEach((b, i) => b.classList.toggle('aktif', i === n));
+function pasang() {
+  lensa = el('i', 'lensa'); nav.append(lensa);
+  nama.forEach((n, i) => {
+    const b = tombol('', null, e => { if (e.detail === 0) location.hash = TUJUAN[n]; });
+    b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${IKON[n]}"/></svg>`;
+    b.append(el('span', null, n)); nav.append(b);
+  });
+  const ikuti = e => {
+    const x = Math.min(Math.max(e.clientX - nav.getBoundingClientRect().left - 5 - lebar() / 2, 0), lebar() * (nama.length - 1));
+    geser(x); pilihan = Math.round(x / lebar()); sorot(pilihan);
+  };
+  nav.onpointerdown = e => { seret = true; nav.setPointerCapture(e.pointerId); nav.classList.add('tekan'); ikuti(e); };
+  nav.onpointermove = e => seret && ikuti(e);
+  const lepas = batal => { if (!seret) return; seret = false; nav.classList.remove('tekan'); if (!batal) location.hash = TUJUAN[nama[pilihan]]; tab(location.hash.slice(2).split('/')[0]); };
+  nav.onpointerup = () => lepas(false); nav.onpointercancel = () => lepas(true);
+}
 export function tab(bagian) {
-  const nav = document.getElementById('tab'), aktif = Object.keys(TUJUAN).find(n => TUJUAN[n].slice(2) === bagian);
-  nav.hidden = !aktif; document.body.classList.toggle('bertab', !!aktif);
-  nav.replaceChildren(...Object.entries(IKON).map(([nama, d]) => {
-    const b = tombol(nama === aktif ? 'aktif' : '', null, () => location.hash = TUJUAN[nama]);
-    b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-    b.append(el('span', null, nama));
-    return b;
-  }));
+  if (!lensa) pasang();
+  const n = nama.findIndex(k => TUJUAN[k].slice(2) === bagian);
+  nav.hidden = n < 0; document.body.classList.toggle('bertab', n >= 0);
+  if (n < 0) return;
+  sorot(n); geser(n * lebar());
 }
 
 /* Animasi: muncul saat digulir */
@@ -37,7 +55,7 @@ export function gulirOtomatis() {
   let lalu = performance.now(), sisa = 0;
   const jalan = t => {
     sisa += (t - lalu) * .022; lalu = t;
-    const px = Math.floor(sisa); if (px) { scrollBy(0, px); sisa -= px; }
+    const px = Math.floor(sisa); if (px) { app.scrollBy(0, px); sisa -= px; }
     raf = requestAnimationFrame(jalan);
   };
   raf = requestAnimationFrame(jalan);
@@ -46,18 +64,18 @@ addEventListener('touchstart', e => { if (!e.target.closest('button')) stopGulir
 
 /* Murottal: diunduh per surah ke penyimpanan aplikasi */
 const audio = new Audio();
-const qori = () => { try { const q = JSON.parse(localStorage.getItem('qori')); return /^0[1-5]$/.test(q) ? q : '05'; } catch { return '05'; } };
+const qori = () => { try { const q = JSON.parse(localStorage.getItem('qori')); return /^0[1-6]$/.test(q) ? q : '05'; } catch { return '05'; } };
 const berkas = no => ({ path: `murottal/${qori()}-${no}.mp3`, directory: 'DATA' });
-async function alamat(no) {
+export async function alamat(no) {
   const r = await fetch(`https://equran.id/api/v2/surat/${no}`); if (!r.ok) throw new Error(r.status);
   return (await r.json()).data.audioFull[qori()];
 }
-async function tersimpan(no) {
+export async function tersimpan(no) {
   if (!asli()) return null;
   try { await cap().Plugins.Filesystem.stat(berkas(no)); return (await cap().Plugins.Filesystem.getUri(berkas(no))).uri; }
   catch { return null; }
 }
-async function unduh(s) {
+export async function unduh(s) {
   const { Filesystem, FileTransfer } = cap().Plugins;
   const tmp = { path: `murottal/${s.no}.tmp`, directory: 'DATA' };
   await Filesystem.mkdir({ path: 'murottal', directory: 'DATA', recursive: true }).catch(() => {});
@@ -119,9 +137,9 @@ export function halamanSholat() {
   const target = daftar.find(([n, t]) => n === lanjut && t > kini)?.[1]
     ?? waktuSholat(new Date(Date.now() + 864e5), lok.lat, lok.lng)[0][1];
   const jam = t => t.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  const sisa = el('small'), hero = el('div', 'hero');
+  const sisa = el('small'), hero = el('div', 'hero utama'), kartu = el('section', 'grup');
   hero.append(el('small', null, 'Sholat berikutnya'), el('b', null, `${lanjut} ${jam(target)}`), sisa);
-  app.append(hero);
+  app.append(hero, kartu);
   const hitung = () => {
     const m = Math.ceil((target - Date.now()) / 6e4);
     if (m <= 0) { if (location.hash === '#/sholat') halamanSholat(); return; }
@@ -130,8 +148,8 @@ export function halamanSholat() {
   clearInterval(jeda); hitung(); jeda = setInterval(() => sisa.isConnected ? hitung() : clearInterval(jeda), 15000);
   for (const [nama, t] of daftar) {
     const b = el('div', `baris${nama === lanjut ? ' berikut' : ''}`);
-    b.append(el('span', null, ''), el('span', null, nama), el('b', null, t.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })));
-    app.append(b);
+    b.append(el('span', null, { Subuh: '🌌', Terbit: '🌅', Dzuhur: '☀️', Ashar: '🌤️', Maghrib: '🌇', Isya: '🌙' }[nama]), el('span', null, nama), el('b', null, t.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })));
+    kartu.append(b);
   }
   const pilih = el('select', 'cari'); pilih.append(new Option('Pilih kota', ''), ...Object.keys(KOTA).map(k => new Option(k)));
   pilih.onchange = () => { const k = KOTA[pilih.value]; if (k) pakai({ nama: pilih.value, lat: k[0], lng: k[1] }); };
@@ -142,6 +160,8 @@ export function halamanSholat() {
       pakai({ nama: 'Lokasi saya', lat: p.coords.latitude, lng: p.coords.longitude });
     } catch { gps.textContent = 'Lokasi tidak bisa diakses, pilih kota'; }
   });
-  app.append(pilih, gps, el('p', 'sub', 'Perkiraan hitungan. Cocokkan dengan jadwal Kemenag setempat.'));
+  const lokasi = el('section', 'grup');
+  lokasi.append(pilih, gps);
+  app.append(el('p', 'judul', 'Lokasi'), lokasi, el('p', 'sub', 'Perkiraan hitungan. Cocokkan dengan jadwal Kemenag setempat.'));
 }
 

@@ -35,7 +35,7 @@ async function daftarKitab() {
   });
 }
 export async function halamanHadits([id, no], animasi) {
-  scrollTo(0, 0);
+  app.scrollTo(0, 0);
   if (!KITAB[id]) return daftarKitab();
   const alamat = location.hash, kembali = () => location.hash = no ? `#/hadits/${id}` : '#/hadits';
   const atas = [tombol('pil balik', '‹ Kembali', kembali), el('h1', null, KITAB[id])];
