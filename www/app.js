@@ -1,3 +1,6 @@
+import { cekVersi } from './pembaruan.js';
+import { halamanKuis } from './kuis.js';
+import { halamanKunci, cekKunci, sinkron } from './kunci.js';
 import { tajwid } from './tajwid.js';
 import * as v2 from './v2.js';
 import { pasangIkuti } from './ikuti.js';
@@ -152,6 +155,8 @@ async function rute() {
       return location.replace(`#/${s}/${a}`);
     }
     if (bagian === 'm') await v3.mushaf(ayat, ctx);
+    else if (bagian === 'kuis') halamanKuis(meta);
+    else if (bagian === 'kunci') await halamanKunci();
     else if (bagian === 'atur') v3.pengaturan(ctx);
     else if (bagian === 'beranda') v3.beranda(ctx);
     else if (bagian === 'streak') halamanStreak();
@@ -176,3 +181,6 @@ window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
 });
 addEventListener('hashchange', rute);
 terapkan(); if (!location.hash) history.replaceState(null, '', '#/beranda'); rute().then(() => sambut()); v3.jadwalkan(false);
+const segar = () => { if (!document.hidden) sinkron().then(cekKunci).catch(() => {}); };
+segar(); addEventListener('visibilitychange', segar); addEventListener('hashchange', segar); setInterval(() => cekKunci().catch(() => {}), 30000);
+if (localStorage.getItem('beritahu') !== 'false') cekVersi(true);

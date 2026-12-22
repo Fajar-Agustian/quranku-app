@@ -1,5 +1,6 @@
 name: Buat APK
 on: [workflow_dispatch]
+permissions: { contents: write }
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -14,7 +15,20 @@ jobs:
       - run: test -f www/fonts/lpmq.ttf || (echo "Font lpmq.ttf belum ada" && exit 1)
       - run: test -f www/data/daftar.json || npm run data
       - run: test -d android || npx cap add android
+      - run: echo "{\"repo\":\"$GITHUB_REPOSITORY\"}" > www/versi.json
       - run: npx cap sync android
+      - run: python3 scripts/manifest-kunci.py
+      - name: Nomor versi dan kunci tetap
+        env:
+          KUNCI: ${{ secrets.KUNCI_APK }}
+        run: |
+          test -n "$KUNCI" || (echo "Secret KUNCI_APK belum diisi" && exit 1)
+          V=$((GITHUB_RUN_NUMBER+100)); echo "V=$V" >> $GITHUB_ENV
+          sed -i "s/versionCode 1$/versionCode $V/; s/versionName \"1.0\"/versionName \"2.$V\"/" android/app/build.gradle
+          echo "$KUNCI" | base64 -d > android/app/kunci.keystore
+          echo 'android { signingConfigs { debug { storeFile file("kunci.keystore"); storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android" } } }' >> android/app/build.gradle
+      - name: Pasang pengunduh latar
+        run: cp android-plugin/*.java android/app/src/main/java/id/belajar/quranku/
       - name: Pasang ikon
         run: cp -r ikon/. android/app/src/main/res/
       - name: Izin lokasi dan matikan backup
@@ -22,10 +36,16 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           grep -q ACCESS_COARSE_LOCATION $M || sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/></manifest>#' $M
           grep -q SCHEDULE_EXACT_ALARM $M || sed -i 's#</manifest>#<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/></manifest>#' $M
-          for P in FOREGROUND_SERVICE FOREGROUND_SERVICE_MEDIA_PLAYBACK WAKE_LOCK POST_NOTIFICATIONS VIBRATE; do
+          for P in FOREGROUND_SERVICE FOREGROUND_SERVICE_MEDIA_PLAYBACK WAKE_LOCK POST_NOTIFICATIONS VIBRATE REQUEST_INSTALL_PACKAGES; do
             grep -q "permission.$P\"" $M || sed -i "s#</manifest>#<uses-permission android:name=\"android.permission.$P\"/></manifest>#" $M
           done
           sed -i 's#android:allowBackup="true"#android:allowBackup="false"#' $M
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: quranku-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
+      - name: Terbitkan rilis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk quranku.apk
+          gh release create "v$V" quranku.apk --title "Quranku 2.$V" --notes "Perbaikan dan peningkatan."

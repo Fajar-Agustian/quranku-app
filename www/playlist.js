@@ -1,4 +1,5 @@
-import { alamat, tersimpan, unduh, tutupPemain } from './v2.js';
+import { alamat, tersimpan, unduh, tutupPemain, latar, namaBerkas } from './v2.js';
+import { bintang } from './bintang.js';
 const app = document.getElementById('app'), audio = new Audio();
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const tombol = (c, x, f) => { const b = el('button', c, x); b.onclick = f; return b; };
@@ -63,8 +64,32 @@ export function halaman(meta) {
   menu.append(tombol('', teksAcak(), e => { acak = !acak; e.currentTarget.textContent = teksAcak(); }),
     tombol('', 'Ganti nama', () => { const n = prompt('Nama album', a.nama || 'Quran'); if (n?.trim()) { set('nama', n.trim().slice(0, 40)); halaman(meta); } }),
     tombol('', 'Ganti cover', () => file.click()),
-    tombol('', 'Unduh semua', async () => { menu.hidden = true; let gagal = 0; for (const s of meta.surah) if (!await unduhSatu(s)) { if (!window.Capacitor) return; gagal++; } info(gagal ? `${gagal} surah gagal` : 'Semua tersimpan'); }),
+    tombol('', 'Unduh semua', () => { menu.hidden = true; unduhSemua(); }),
     pilih);
+  const panel = el('div', 'unduhan'); panel.hidden = true;
+  const unduhSemua = async () => {
+    const L = latar(); if (!L) return info('Unduhan latar hanya di APK');
+    const antri = [...meta.surah]; let gagal = 0, n = 0;
+    panel.hidden = false;
+    const kerja = async () => { for (let s; (s = antri.shift());) {
+      try { if (!await tersimpan(s.no)) await L.mulai({ url: await alamat(s.no), nama: namaBerkas(s.no), judul: `Murottal ${s.nama}` }); } catch { gagal++; }
+      panel.replaceChildren(bintang(), el('span', null, `Menyiapkan ${++n}/114. Jangan tutup dulu.`));
+    } };
+    await Promise.all([kerja(), kerja(), kerja(), kerja()]);
+    info(gagal ? `${gagal} surah gagal disiapkan, ketuk Unduh semua lagi` : 'Aman ditutup, unduhan jalan di latar');
+    pantau();
+  };
+  const pantau = async () => {
+    const L = latar(); if (!L || !panel.isConnected) return;
+    const st = await L.status().catch(() => null); if (!st) return;
+    const ada = meta.surah.filter(s => st.selesai[namaBerkas(s.no)]).length;
+    const jalan = meta.surah.filter(s => st.aktif[namaBerkas(s.no)] != null).length;
+    panel.hidden = !jalan;
+    if (!jalan) return;
+    panel.replaceChildren(bintang(Math.round(ada / 1.14)), el('span', null, `${ada}/114 tersimpan, berjalan di latar`),
+      tombol('pil', 'Batal', async () => { await L.batal(); panel.hidden = true; }));
+    setTimeout(pantau, 2000);
+  };
   const atas = el('div', 'patas');
   atas.append(tombol('', '←', () => location.hash = '#/beranda'), tombol('', '⋮', () => menu.hidden = !menu.hidden));
   const total = meta.surah.reduce((n, s) => n + detik(DURASI[s.no - 1]), 0), dua = n => String(n).padStart(2, '0');
@@ -77,7 +102,7 @@ export function halaman(meta) {
   const mini = el('div', 'mini');
   mini.append(gambar('kecil'), judulKini, tombol('', '⏮', () => lompat(-1)), tombol('', '⏯', () => !kini ? mulai() : audio.paused ? audio.play() : audio.pause()), tombol('', '⏭', () => lompat(1)));
   const hal = el('div', 'putar');
-  hal.append(atas, menu, gambar('cover'), el('h1', null, a.nama || 'Quran'), status, kartuQori(() => { halaman(meta); mulai(kini); }), ...baris, tombol('fab', '▶', () => mulai()), mini);
-  app.replaceChildren(hal); app.scrollTo(0, 0);
+  hal.append(atas, menu, gambar('cover'), el('h1', null, a.nama || 'Quran'), status, panel, kartuQori(() => { halaman(meta); mulai(kini); }), ...baris, tombol('fab', '▶', () => mulai()), mini);
+  app.replaceChildren(hal); app.scrollTo(0, 0); pantau();
   if (tunggu) { tunggu = false; mulai(); }
 }

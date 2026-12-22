@@ -2,9 +2,13 @@
 import { tajwid } from './tajwid.js';
 import { kartuQori, mulaiNanti } from './playlist.js';
 import { sambut } from './sambutan.js';
+import { bawel } from './ibadah.js';
 import { waktuSholat } from './sholat.js';
 import { ekspor, impor } from './v4.js';
 import { kartu as kartuApi } from './api.js';
+import { rayakan, minggu } from './runtun.js';
+import { api, tingkat, data } from './api.js';
+import { cekVersi } from './pembaruan.js';
 const app = document.getElementById('app');
 const el = (tag, cls, teks) => { const e = document.createElement(tag); if (cls) e.className = cls; if (teks != null) e.textContent = teks; return e; };
 const tombol = (cls, teks, aksi) => { const b = el('button', cls, teks); b.onclick = aksi; return b; };
@@ -15,7 +19,7 @@ const opsi = (daftar, nilai, ubah) => { const s = el('select'); for (const [v, t
 const baris = (nama, isi) => { const l = el('label', 'set', nama); l.append(isi); return l; };
 
 const hari = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-export function catatBaca() { const h = baca('hari', []); if (!h.includes(hari())) simpan('hari', [...h.slice(-11000), hari()]); }
+export function catatBaca() { const h = baca('hari', []); if (!h.includes(hari())) { if (simpan('hari', [...h.slice(-11000), hari()])) rayakan(); } }
 export function streak() {
   const h = new Set(baca('hari', [])), d = new Date(); let n = 0;
   if (!h.has(hari(d))) d.setDate(d.getDate() - 1);
@@ -23,12 +27,15 @@ export function streak() {
   return n;
 }
 
+const ikon = (nama, d, aksi) => { const b = tombol('mikon', null, aksi); b.ariaLabel = nama; b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`; return b; };
 export async function mushaf(no, { meta, muat, posisi }) {
   no = Math.min(Math.max(no || 1, 1), meta.halaman.length);
   const [s0, a0] = meta.halaman[no - 1], akhir = meta.halaman[no] ?? [115, 1];
   const basmalah = (await muat(1)).ayat[0][0], kepala = el('div', 'mbar'), isi = el('div', 'mushaf');
   const pindah = n => { if (n >= 1 && n <= meta.halaman.length) location.hash = `#/m/${n}`; };
-  kepala.append(tombol('', '‹', () => location.hash = '#/'), el('b', null, `Halaman ${no}`), tombol('', 'Atur', () => location.hash = '#/atur'));
+  kepala.append(tombol('', '‹', () => location.hash = '#/'), el('b', null, `Halaman ${no}`), ikon('Lompat ke halaman', 'M14 5a7 7 0 1 0 0 14M13 9h8M13 12h8M13 15h8', () => pindah(Number(prompt(`Ke halaman (1–${meta.halaman.length})`, no)))),
+    ikon('Daftar surah', 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01', () => location.hash = '#/'),
+    ikon('Pengaturan', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', () => location.hash = '#/atur'));
   const sub = el('div', 'msub'); sub.append(el('span', null, `Surah ${s0}: ${meta.surah[s0 - 1].nama}`), el('span', null, `Juz ${posisi(meta.juz, s0, a0)}`));
   for (let s = s0; s <= Math.min(akhir[0], 114); s++) {
     const d = await muat(s), dari = s === s0 ? a0 : 1, sampai = s === akhir[0] ? akhir[1] - 1 : d.ayat.length;
@@ -69,6 +76,10 @@ export function pengaturan({ atur, terapkan, }) {
       baris('Notifikasi waktu sholat', saklar(p.sholat, ubah('sholat'))),
       baris('Pengingat baca harian', isian('time', p.baca ?? '', ubah('baca')))),
     status,
+    ...grup('Ibadah', baris('Kunci aplikasi saat waktu sholat', tombol('pil', 'Atur', () => location.hash = '#/kunci'))),
+    ...grup('Pembaruan',
+      baris('Cari versi baru', tombol('pil', 'Periksa', async e => { const b = e.currentTarget; b.textContent = 'Memeriksa…'; await cekVersi(); b.textContent = 'Periksa'; })),
+      baris('Beri tahu saat ada pembaruan', saklar(baca('beritahu', true), v => simpan('beritahu', v)))),
     ...grup('Bantuan', baris('Kenalan dengan fitur', tombol('pil', 'Putar ulang', () => sambut(true)))),
     ...grup('Data saya',
       baris('Simpan / bagikan cadangan', tombol('pil', 'Ekspor', ekspor)),
@@ -85,13 +96,15 @@ export async function jadwalkan(minta) {
     const lama = await N.getPending(); if (lama.notifications.length) await N.cancel(lama);
     const p = baca('ingat', {}), semua = [];
     const harian = (id, jam, title, body) => { if (!/^\d\d:\d\d$/.test(jam)) return; const [hour, minute] = jam.split(':').map(Number); semua.push({ id, title, body, schedule: { on: { hour, minute }, allowWhileIdle: true } }); };
-    harian(1, p.baca, 'Waktunya mengaji', 'Lanjutkan bacaanmu hari ini.');
+    harian(1, p.baca, '📖 Waktunya mengaji', 'Lanjutkan bacaanmu hari ini, walau satu ayat.');
     if (p.sholat) {
       const l = baca('lokasi', { lat: -6.2, lng: 106.82 });
       for (let d = 0; d < 7; d++) waktuSholat(new Date(Date.now() + d * 864e5), l.lat, l.lng).forEach(([nama, at], i) => {
-        if (nama !== 'Terbit' && at > new Date()) semua.push({ id: 100 + d * 10 + i, title: `Waktu ${nama}`, body: 'Sudah masuk waktu sholat.', schedule: { at, allowWhileIdle: true } });
+        if (nama !== 'Terbit' && at > new Date()) semua.push({ id: 100 + d * 10 + i, title: `🕌 Saatnya sholat ${nama}`, body: `Sudah masuk waktu ${nama}. Yuk, sholat dulu.`, schedule: { at, allowWhileIdle: true } });
       });
     }
+    semua.push(...bawel(waktuSholat, baca('lokasi', { lat: -6.2, lng: 106.82 })));
+    semua.forEach(x => Object.assign(x, { smallIcon: 'ic_stat_quranku', iconColor: '#17602F' }));
     if (semua.length) await N.schedule({ notifications: semua });
     return `${semua.length} pengingat dijadwalkan.`;
   } catch { return 'Gagal menjadwalkan notifikasi.'; }
@@ -123,7 +136,7 @@ export function beranda({ meta }) {
     t.append(el('small', null, `Lanjutkan dari ayat ${a[1]}`)); b.append(t, el('i', null, '▶')); app.append(b);
   }
   const menu = el('div', 'pintas');
-  for (const [n, t, d] of [['Dzikir', '#/dzikir', 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v8M8 12h8'], ['Doa', '#/doa', 'M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 20z'], ['Murottal', '#/playlist', 'M9 18V6l10-2v12M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0zM19 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0z']]) {
+  for (const [n, t, d] of [['Kuis', '#/kuis', 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18v.5'], ['Dzikir', '#/dzikir', 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v8M8 12h8'], ['Doa', '#/doa', 'M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 20z'], ['Murottal', '#/playlist', 'M9 18V6l10-2v12M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0zM19 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0z']]) {
     const b = tombol('', null, () => location.hash = t); b.append(garis(d), el('span', null, n)); menu.append(b);
   }
   const h = el('div', 'hadits ringkas', 'Memuat…');
@@ -140,16 +153,21 @@ const kecilkan = (file, lebar, tinggi) => createImageBitmap(file).then(img => {
   return c.toDataURL('image/jpeg', .82);
 });
 export function halamanProfil() {
-  const p = profil(), ganti = (k, w, t) => {
+  const p = profil(), s = data(), t = tingkat(s.kini);
+  const ganti = (k, w, h, cls, teks, label) => {
     const i = el('input'); i.type = 'file'; i.accept = 'image/*';
-    i.onchange = async () => { try { p[k] = await kecilkan(i.files[0], w, t); if (simpan('profil', p)) halamanProfil(); } catch { alert('Gambar tidak bisa dipakai.'); } };
-    const b = tombol('pil', p[k] ? 'Ganti' : 'Pilih', () => i.click()); return b;
+    i.onchange = async () => { try { p[k] = await kecilkan(i.files[0], w, h); if (simpan('profil', p)) halamanProfil(); } catch { alert('Gambar tidak bisa dipakai.'); } };
+    const b = tombol(cls, teks, () => i.click()); b.ariaLabel = label; return b;
   };
-  const nama = isian('text', p.nama ?? '', () => {}); nama.placeholder = 'Nama kamu'; nama.maxLength = 24;
-  const judul = el('h1', null, p.nama || 'Sahabat Quran');
-  nama.oninput = () => { p.nama = nama.value.trim(); simpan('profil', p); judul.textContent = p.nama || 'Sahabat Quran'; };
-  app.replaceChildren(gambar(p.banner, 'banner'), gambar(p.foto, 'avatar besar'), judul,
-    el('p', 'sub', `Streak ${streak()} hari · tersimpan di HP ini saja`),
-    baris('Username', nama), baris('Foto profil', ganti('foto', 256, 256)), baris('Banner', ganti('banner', 900, 360)),
-    tombol('pil balik', 'Pengaturan', () => location.hash = '#/atur'));
+  const sampul = gambar(p.banner, 'psampul'); sampul.append(ganti('banner', 900, 420, 'pganti', 'Ganti banner', 'Ganti banner'));
+  const foto = ganti('foto', 256, 256, 'pfoto', null, 'Ganti foto profil'); foto.append(gambar(p.foto, 'avatar'), el('i', null, '✎'));
+  const nama = tombol('pnama', `${p.nama || 'Sahabat Quran'} ✎`, () => { const n = prompt('Nama kamu', p.nama ?? ''); if (n != null) { p.nama = n.trim().slice(0, 24); simpan('profil', p); halamanProfil(); } });
+  const kartu = el('button', 'pstreak'); kartu.onclick = () => location.hash = '#/streak';
+  const atas = el('div'), teks = el('span');
+  teks.append(el('b', null, `${s.kini} hari beruntun`), el('small', null, `Tingkat ${t[1]}`));
+  atas.append(api(t, !s.sudah), teks); kartu.append(atas, minggu());
+  const angka = el('div', 'angka');
+  for (const [n, k] of [[s.panjang, 'Terpanjang'], [s.total, 'Hari membaca']]) { const d = el('div'); d.append(el('b', null, n), el('small', null, k)); angka.append(d); }
+  const atur = tombol('patur', 'Pengaturan  ›', () => location.hash = '#/atur');
+  app.replaceChildren(sampul, foto, nama, el('p', 'pket', 'Tersimpan di HP ini saja'), kartu, angka, atur);
 }

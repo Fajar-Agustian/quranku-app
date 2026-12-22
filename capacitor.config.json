@@ -1,1 +1,11 @@
-{ "appId": "id.belajar.quranku", "appName": "Quranku", "webDir": "www" }
+{
+  "appId": "id.belajar.quranku",
+  "appName": "Quranku",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_quranku",
+      "iconColor": "#17602F"
+    }
+  }
+}

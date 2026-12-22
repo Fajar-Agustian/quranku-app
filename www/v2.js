@@ -1,3 +1,4 @@
+import { ceklis } from './ibadah.js';
 import { waktuSholat } from './sholat.js';
 const app = document.getElementById('app'), pemain = document.getElementById('pemain');
 const el = (tag, cls, teks) => { const e = document.createElement(tag); if (cls) e.className = cls; if (teks != null) e.textContent = teks; return e; };
@@ -70,8 +71,12 @@ export async function alamat(no) {
   const r = await fetch(`https://equran.id/api/v2/surat/${no}`); if (!r.ok) throw new Error(r.status);
   return (await r.json()).data.audioFull[qori()];
 }
+export const namaBerkas = no => `${qori()}-${no}.mp3`;
+export const latar = () => asli() ? cap().Plugins.Unduh : null;
 export async function tersimpan(no) {
   if (!asli()) return null;
+  const luar = (await latar()?.status().catch(() => null))?.selesai[namaBerkas(no)];
+  if (luar) return luar;
   try { await cap().Plugins.Filesystem.stat(berkas(no)); return (await cap().Plugins.Filesystem.getUri(berkas(no))).uri; }
   catch { return null; }
 }
@@ -107,7 +112,7 @@ export async function murottal(s) {
     if (!asli()) return gagal('Unduhan hanya di APK');
     simpan.disabled = true;
     try {
-      if (await tersimpan(s.no)) { audio.pause(); delete audio.dataset.src; await cap().Plugins.Filesystem.deleteFile(berkas(s.no)); }
+      if (await tersimpan(s.no)) { audio.pause(); delete audio.dataset.src; await latar()?.hapus({ nama: namaBerkas(s.no) }); await cap().Plugins.Filesystem.deleteFile(berkas(s.no)).catch(() => {}); }
       else { gagal('Mengunduh…'); await unduh(s); }
       await murottal(s);
     } catch { gagal('Unduhan gagal'); simpan.disabled = false; }
@@ -151,6 +156,7 @@ export function halamanSholat() {
     b.append(el('span', null, { Subuh: '🌌', Terbit: '🌅', Dzuhur: '☀️', Ashar: '🌤️', Maghrib: '🌇', Isya: '🌙' }[nama]), el('span', null, nama), el('b', null, t.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })));
     kartu.append(b);
   }
+  app.append(ceklis());
   const pilih = el('select', 'cari'); pilih.append(new Option('Pilih kota', ''), ...Object.keys(KOTA).map(k => new Option(k)));
   pilih.onchange = () => { const k = KOTA[pilih.value]; if (k) pakai({ nama: pilih.value, lat: k[0], lng: k[1] }); };
   const gps = tombol('cari', 'Pakai lokasi saya', async () => {
