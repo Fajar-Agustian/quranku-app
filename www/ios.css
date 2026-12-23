@@ -147,3 +147,28 @@ button,select,input{touch-action:manipulation}
 .lembar{max-width:640px;margin-inline:auto}
 @media (max-width:360px){#app h1{font-size:27px}#app .baris,#app .lagu{font-size:15px}#app .baris{gap:10px;padding-inline:12px}#app .baris>span:first-child:not(:only-child){width:42px;height:42px}#app .baris::after{left:64px}#app .aksi{gap:8px;padding-inline:12px}#tab{left:6px;right:6px;font-size:11px}.set{font-size:14px}.ingat{gap:6px}}
 @media (orientation:landscape) and (max-height:500px){#app h1{font-size:26px;padding-top:6px}#app .putar .cover{width:150px}.kiblat .piring{width:140px;height:140px}}
+/* Layar kunci */
+.kunci.gk{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;gap:14px;overflow:auto;animation:none;text-align:center;color:var(--teks);background:linear-gradient(180deg,var(--chip),var(--bg) 45%);padding:calc(18px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+.gkmerek{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--hijautua)}.gkmerek svg{width:26px;height:26px;fill:none;stroke:var(--aksen);stroke-width:1.9;stroke-linejoin:round}
+.gkjudul{text-align:left}.gkchip{display:inline-block;background:var(--aksen);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}.gkjudul h2{font-size:46px;font-weight:800;letter-spacing:-1.5px;margin:6px 0 0;text-align:left}
+.gkisi{margin:auto 0;display:grid;justify-items:center;gap:12px}
+.gkjam{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums}
+.gkkartu,.gkayat,.gkdaftar{width:100%;max-width:440px;background:var(--bg);border:1.5px solid var(--garis);border-radius:26px;box-shadow:0 12px 32px #17602f1a}
+.gkkartu{display:grid;gap:6px;padding:26px 20px}.gkkartu b:first-child{font-size:20px}.gkkartu p{margin:0 0 12px;color:var(--redup)}.gkkartu small{color:var(--redup)}
+.gkcincin,.gktasbih{width:250px;height:250px;border-radius:50%;background:conic-gradient(var(--aksen) var(--p,0%),var(--garis) 0);display:grid;place-items:center;position:relative;color:var(--teks)}
+.gkcincin::before,.gktasbih::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg)}
+.gkcincin>div,.gktasbih>*{position:relative}.gkcincin>div{display:grid}.gkcincin small{color:var(--redup)}
+.gktasbih{align-content:center;gap:2px;font-size:19px;font-weight:700}.gktasbih b{font-size:64px;line-height:1.1}.gktasbih small{font-size:12px;font-weight:500;color:var(--redup)}.gktasbih:active{scale:.96}
+.gkdaftar{padding:8px}.gkdaftar div{display:flex;justify-content:space-between;padding:14px 16px;border-radius:18px;color:var(--redup)}.gkdaftar .kini{background:var(--aksen);color:#fff;font-weight:800}
+.gkayat{padding:22px 18px}.gkayat .arab{color:var(--hijautua);font-size:28px;line-height:2.2;margin:0}.gkayat small{display:inline-block;background:var(--chip);color:var(--hijautua);border-radius:99px;padding:4px 12px}
+.gkaksi{display:grid;gap:10px;width:100%;max-width:440px;margin:0 auto}.gkaksi button{padding:16px;border-radius:99px;font-weight:700;color:var(--redup)}.gkaksi small{color:var(--redup)}
+.gkaksi .gkutama{background:var(--aksen);color:#fff;box-shadow:0 8px 20px #1fa85555}.gkaksi .gknanti{background:var(--bg);border:1.5px solid var(--garis);color:var(--teks)}
+.gktutup{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;background:var(--kartu);color:var(--teks);border-radius:99px;padding:7px 12px;font-size:12px}
+.gkpilih{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gkpilih button{display:grid;justify-items:center;gap:8px;padding:10px 4px;border-radius:18px;border:2px solid var(--garis);color:var(--teks);font-size:13px;font-weight:700}.gkpilih .aktif{border-color:var(--aksen);background:var(--chip);color:var(--hijautua)}
+.gkmini{width:52px;height:80px;border-radius:12px;background:var(--bg);border:1.5px solid var(--garis);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:7px}
+.gkmini em{width:100%;height:7px;border-radius:9px;background:var(--garis)}.gkmini em:last-child{background:var(--aksen)}
+.gkmini.tasbih em:first-child,.gkmini.mundur em:first-child{width:32px;height:32px;border:4px solid var(--aksen);border-radius:50%;background:none;margin-bottom:auto}.gkmini.mundur em:first-child{border-right-color:var(--garis)}
+.gkmini.ayat em:first-child{height:30px;background:var(--chip);margin-bottom:auto}.gkmini.klasik em:first-child{height:30px;margin-bottom:auto}.gkmini.jadwal em:nth-child(2){background:var(--aksen)}
+body:has(.kunci.gk) .pulau{display:none}
+@media (max-height:640px){.gkcincin,.gktasbih{width:190px;height:190px}.gkjudul h2{font-size:34px}}
+.gkcoba{width:100%;margin:10px 0;padding:13px;border-radius:99px;background:var(--aksen);color:#fff;font-weight:700}

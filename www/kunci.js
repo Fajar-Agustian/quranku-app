@@ -1,7 +1,7 @@
 // Kunci waktu sholat: aplikasi pilihan ditahan sampai sholat ditandai.
 import { sebut, waktuSholat } from './sholat.js';
 import { centang } from './ceklis.js';
-import { oc } from './oc.js';
+import { layarKunci, GAYA } from './gayakunci.js';
 const app = document.getElementById('app');
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const tombol = (c, x, f) => { const b = el('button', c, x); b.onclick = f; return b; };
@@ -18,17 +18,36 @@ export async function sinkron(ubah = {}) {
 }
 export async function cekKunci() {
   const P = K(); if (!P) return;
-  const s = await P.status(), lama = document.querySelector('.kunci');
+  const s = await P.status(), lama = document.querySelector('.kunci:not(.pratinjau)');
   if (lama && s.nama) return;
   lama?.remove();
   if (!s.nama) return;
-  const layar = el('div', 'kunci baru'), kotak = el('div');
-  const pilih = async ubah => { await sinkron(ubah); layar.remove(); };
-  kotak.append(oc('mungil', false, 'doa'), el('h2', null, `Waktunya sholat ${sebut(s.nama, new Date(s.mulai))}`), el('p', null, 'Aplikasi pilihanmu ditahan dulu sampai kamu sholat.'),
-    tombol('lanjutkan', 'Sudah sholat', () => (centang(s.nama, true), pilih({ selesai: s.mulai, sudah: data().sudah + 1 }))),
-    tombol('pil', 'Ingatkan 10 menit lagi', () => pilih({ tunda: Date.now() + 6e5 })),
-    tombol('', 'Lewati darurat', () => confirm('Lewati kunci kali ini? Akan dicatat sebagai dilewati.') && pilih({ selesai: s.mulai, lewat: data().lewat + 1 })));
-  layar.append(kotak); document.body.append(layar);
+  const d = data(), pilih = async ubah => { await sinkron(ubah); layar.remove(); };
+  const layar = layarKunci({ gaya: d.gaya, ketat: d.ketat, nama: s.nama, mulai: s.mulai,
+    sudah: () => (centang(s.nama, true), pilih({ selesai: s.mulai, sudah: data().sudah + 1 })),
+    nanti: () => pilih({ tunda: Date.now() + 6e5 }),
+    darurat: () => confirm('Lewati kunci kali ini? Akan dicatat sebagai dilewati.') && pilih({ selesai: s.mulai, lewat: data().lewat + 1 }) });
+  document.body.append(layar);
+}
+function pilihanGaya() {
+  const d = data(), kotak = el('div'), kisi = el('div', 'gkpilih');
+  for (const [id, nama] of Object.entries(GAYA)) {
+    const b = tombol(id === (d.gaya ?? 'klasik') ? 'aktif' : '', null, async () => { await sinkron({ gaya: id }); kotak.replaceWith(pilihanGaya()); });
+    const mini = el('i', `gkmini ${id}`); mini.append(el('em'), el('em'), el('em')); b.append(mini, el('span', null, nama)); kisi.append(b);
+  }
+  const coba = tombol('gkcoba', 'Pratinjau layar kunci', () => {
+    const tutup = () => layar.remove(), x = data();
+    const layar = layarKunci({ gaya: x.gaya, ketat: x.ketat, nama: 'Ashar', mulai: waktuSholat(new Date(), -6.2, 106.82)[3][1].getTime(), sudah: tutup, nanti: tutup, darurat: tutup });
+    layar.classList.add('pratinjau'); layar.append(tombol('gktutup', 'Tutup pratinjau', tutup)); document.body.append(layar);
+  });
+  const l = el('label', 'set', 'Mode ketat'), c = el('input', 'saklar'); c.type = 'checkbox'; c.checked = !!d.ketat; l.append(c);
+  c.onchange = async () => {
+    if (c.checked && !confirm('Mode ketat: tidak ada "Ingatkan nanti" atau "Lewati". Satu-satunya tombol berisi sumpah "Wallahi". Kalau sedang haid atau berhalangan, matikan kunci sebelum waktu sholat. Nyalakan?')) return void (c.checked = false);
+    await sinkron({ ketat: c.checked });
+  };
+  const g = el('section', 'grup'); g.append(l);
+  kotak.append(el('p', 'judul', 'Tampilan layar kunci'), kisi, coba, g);
+  return kotak;
 }
 export async function halamanKunci() {
   const P = K(), d = data();
@@ -37,7 +56,7 @@ export async function halamanKunci() {
   for (const [n, t] of [[d.sudah, 'Ditandai sholat'], [d.lewat, 'Dilewati']]) { const x = el('div'); x.append(el('b', null, n), el('small', null, t)); angka.append(x); }
   hal.append(balik, el('h1', null, 'Kunci Sholat'), el('p', 'ket', 'Aplikasi ditahan saat waktu sholat, sampai kamu menandainya.'));
   app.replaceChildren(hal);
-  if (!P) return hal.append(angka, el('p', 'galat', 'Fitur ini hanya berjalan di APK Android.'));
+  if (!P) return hal.append(angka, pilihanGaya(), el('p', 'galat', 'Fitur ini hanya berjalan di APK Android.'));
   const { izin } = await P.status(), { apps } = await P.daftarApp();
   if (location.hash !== '#/kunci') return;
   const saklar = (teks, nilai, ubah) => { const l = el('label', 'set', teks), c = el('input', 'saklar'); c.type = 'checkbox'; c.checked = nilai; c.onchange = () => ubah(c.checked); l.append(c); return l; };
@@ -56,5 +75,5 @@ export async function halamanKunci() {
   const atur = semua => { bagian.hidden = semua; [...mode.children].forEach((b, i) => b.classList.toggle('aktif', (i === 0) === semua)); };
   for (const [teks, semua] of [['Semua aplikasi', true], ['Pilih sendiri', false]]) mode.append(tombol('', teks, () => { atur(semua); sinkron({ semua }); }));
   atur(!!d.semua);
-  hal.append(utama, angka, el('p', 'judul', 'Yang dikunci'), mode, bagian, el('p', 'ket', 'Telepon, pesan, pengaturan, dan layar utama tetap bisa dibuka. Sedang haid atau berhalangan? Matikan kuncinya.'));
+  hal.append(utama, angka, pilihanGaya(), el('p', 'judul', 'Yang dikunci'), mode, bagian, el('p', 'ket', 'Telepon, pesan, pengaturan, dan layar utama tetap bisa dibuka. Sedang haid atau berhalangan? Matikan kuncinya.'));
 }
