@@ -1,3 +1,6 @@
+Versi 5.4
+- Widget layar utama: Jadwal Sholat, Streak, Lanjutkan Baca, Ringkasan. Ukuran bisa diubah, warna mengikuti tema.
+
 Versi 5.3
 - Status bar dan tombol navigasi HP tidak lagi menimpa tampilan aplikasi.
 

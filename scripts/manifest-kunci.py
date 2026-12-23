@@ -9,6 +9,7 @@ if 'KunciService' not in s:
     open(p, 'w').write(s)
 
 # FileProvider untuk memasang APK pembaruan dari dalam aplikasi.
+s = open(p).read()
 if 'id.belajar.quranku.fileprovider' not in s:
     s = s.replace('</application>', '''<provider android:name="androidx.core.content.FileProvider" android:authorities="id.belajar.quranku.fileprovider" android:exported="false" android:grantUriPermissions="true">
 <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/></provider></application>''')
@@ -18,3 +19,12 @@ open('android/app/src/main/res/xml/file_paths.xml', 'w').write('''<?xml version=
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
 <external-files-path name="apk" path="apk/"/>
 </paths>''')
+
+# Widget layar utama
+s = open(p).read()
+if 'Widget$Sholat' not in s:
+    open(p, 'w').write(s.replace('</application>', '''<receiver android:name=".Widget$Sholat" android:exported="false" android:label="Jadwal Sholat"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sholat"/></receiver>
+<receiver android:name=".Widget$Streak" android:exported="false" android:label="Streak"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_streak"/></receiver>
+<receiver android:name=".Widget$Baca" android:exported="false" android:label="Lanjutkan Baca"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_baca"/></receiver>
+<receiver android:name=".Widget$Ringkas" android:exported="false" android:label="Ringkasan Quranku"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ringkas"/></receiver>
+</application>'''))
