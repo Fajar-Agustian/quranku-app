@@ -1,3 +1,6 @@
+Versi 5.2
+- Cadangan: lewat lembar Bagikan, salinan teks lebih pendek (tanpa foto), dan simpan ke Documents bila berbagi gagal.
+
 Versi 5.1
 - Cadangkan dan pulihkan data diperbaiki: bisa lewat file atau salin-tempel teks.
 - Cadangan kini memuat warna, pengaturan kunci, dan playlist.

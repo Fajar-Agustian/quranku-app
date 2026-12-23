@@ -15,11 +15,12 @@ const arab = teks => { const p = el('p', 'arab tengah', teks); p.lang = 'ar'; re
 // null = tipe apa pun diterima.
 const KUNCI = { atur: 'object', tandai: 'array', akhir: 'array', hari: 'array', profil: 'object', ingat: 'object', lokasi: 'object', qori: 'string', dzikir: 'object', doaku: 'array', latarDoa: 'object', niat: 'object', ceklis: 'object', adzanMati: 'array', kunci: 'object', album: 'object', pulau: 'object', mutu: null, acak: null, ulang: null, jamTidur: null, sunnah: null, tajwidMati: null, tandaHadits: null, beritahu: null, kenalan: null, doa: null };
 const jenis = v => Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v;
-function cadangan() {
+function cadangan(tanpaFoto) {
   const data = {}, mentah = {};
   for (const k of [...Object.keys(KUNCI), ...['01', '02', '03', '04', '05', '06'].map(q => `geser-${q}`)]) { const v = baca(k, undefined); if (v !== undefined) data[k] = v; }
   try { const w = localStorage.getItem('warna'); if (w) mentah.warna = w; } catch {}
-  return JSON.stringify({ app: 'quranku', data, mentah });
+  // Teks salinan tanpa gambar: pendek, sehingga bisa ditempel utuh.
+  return JSON.stringify({ app: 'quranku', data, mentah }, tanpaFoto ? (k, v) => typeof v === 'string' && v.startsWith('data:image/') ? undefined : v : undefined);
 }
 function lembar(judul, ...isi) {
   const tirai = el('div', 'tirai'), kotak = el('div', 'lembar cadang'), status = el('p', 'status');
@@ -30,10 +31,16 @@ function lembar(judul, ...isi) {
 }
 export function ekspor() {
   const data = cadangan(), nama = `quranku-cadangan-${new Date().toISOString().slice(0, 10)}.json`;
-  const kotak = el('textarea'); kotak.readOnly = true; kotak.hidden = true; kotak.value = data;
+  const kotak = el('textarea'); kotak.readOnly = true; kotak.hidden = true; kotak.value = cadangan(true);
   const simpanFile = async () => {
     const p = cap();
     if (!p) {
+      // Lembar Bagikan lebih andal daripada unduhan di sebagian browser HP.
+      const berkas = new File([data], nama.replace('.json', '.txt'), { type: 'text/plain' });
+      if (navigator.maxTouchPoints > 0 && navigator.canShare?.({ files: [berkas] })) {
+        try { await navigator.share({ files: [berkas] }); return pesan('Cadangan dibagikan.'); }
+        catch (e) { if (e.name === 'AbortError') return pesan('Dibatalkan.'); }
+      }
       const a = el('a'), url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
       a.href = url; a.download = nama; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
       return pesan('Cek folder Download. Kalau tidak ada, pakai "Salin teks".');
@@ -42,13 +49,21 @@ export function ekspor() {
       const { uri } = await p.Filesystem.writeFile({ path: nama, directory: 'CACHE', data, encoding: 'utf8' });
       await p.Share.share({ title: nama, files: [uri] });
       pesan('Cadangan dibagikan.');
-    } catch (e) { pesan(/cancel/i.test(e?.message) ? 'Dibatalkan.' : `Gagal: ${e?.message ?? e}. Pakai "Salin teks".`); }
+    } catch (e) {
+      if (/cancel/i.test(e?.message)) return pesan('Dibatalkan.');
+      try { await p.Filesystem.writeFile({ path: nama, directory: 'DOCUMENTS', data, encoding: 'utf8' }); pesan(`Tersimpan di folder Documents: ${nama}`); }
+      catch (e2) { pesan(`Gagal: ${e?.message ?? e} / ${e2?.message ?? e2}. Pakai "Salin teks".`); }
+    }
   };
   const salin = async () => {
-    try { await navigator.clipboard.writeText(data); pesan('Tersalin. Tempel dan simpan di Catatan atau chat pribadi.'); }
-    catch { kotak.hidden = false; kotak.select(); pesan('Tekan lama pada teks, pilih semua, lalu salin.'); }
+    const teks = kotak.value;
+    try {
+      try { await navigator.clipboard.writeText(teks); }
+      catch { kotak.hidden = false; kotak.select(); if (!document.execCommand('copy')) throw 0; }
+      pesan('Tersalin, tanpa foto. Tempel dan simpan di Catatan atau chat pribadi.');
+    } catch { kotak.hidden = false; kotak.select(); pesan('Tekan lama pada teks, pilih semua, lalu salin.'); }
   };
-  const pesan = lembar('Cadangkan data', tombol('utama2', 'Simpan / bagikan file', simpanFile), tombol('', 'Salin teks cadangan', salin), kotak);
+  const pesan = lembar('Cadangkan data', tombol('utama2', 'Simpan / bagikan file', simpanFile), tombol('', 'Salin teks (tanpa foto)', salin), kotak);
 }
 function pulihkan(teks, pesan) {
   let j;
