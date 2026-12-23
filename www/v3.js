@@ -1,3 +1,4 @@
+import { potong } from './potong.js';
 // Mushaf, pengaturan, beranda, profil, pengingat.
 import { tajwid } from './tajwid.js';
 import { kartuQori, mulaiNanti } from './playlist.js';
@@ -7,7 +8,23 @@ import { ekspor, impor } from './v4.js';
 import { kartu as kartuApi } from './api.js';
 import { rayakan, minggu } from './runtun.js';
 import { api, tingkat, data } from './api.js';
-import { cekVersi } from './pembaruan.js';
+import { cekVersi, infoUpdate } from './pembaruan.js';
+import { PALET, warna, pilihWarna } from './warna.js';
+function kotakWarna() {
+  const kotak = document.createElement('div'), lain = document.createElement('input'), teks = document.createElement('label');
+  kotak.className = 'palet';
+  const tandai = () => { for (const b of kotak.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.w === warna()); lain.value = warna().toLowerCase(); const k = kotak.querySelector('.kodewarna'); if (k && document.activeElement !== k) k.value = warna(); };
+  for (const [nama, w] of PALET) {
+    const b = document.createElement('button'); b.dataset.w = w; b.style.background = w; b.setAttribute('aria-label', nama);
+    b.onclick = () => { pilihWarna(w); tandai(); }; kotak.append(b);
+  }
+  lain.type = 'color'; lain.oninput = () => { pilihWarna(lain.value); tandai(); };
+  teks.append('Racik sendiri', lain); kotak.append(teks);
+  const kode = document.createElement('input'); kode.className = 'kodewarna'; kode.placeholder = 'Kode warna, mis. #BE285F'; kode.maxLength = 7; kode.setAttribute('aria-label', 'Kode warna');
+  kode.oninput = () => { const v = '#' + kode.value.replace(/[^0-9a-f]/gi, ''); if (v.length === 7) { pilihWarna(v); tandai(); } };
+  kotak.append(kode); tandai();
+  return kotak;
+}
 const app = document.getElementById('app');
 const el = (tag, cls, teks) => { const e = document.createElement(tag); if (cls) e.className = cls; if (teks != null) e.textContent = teks; return e; };
 const tombol = (cls, teks, aksi) => { const b = el('button', cls, teks); b.onclick = aksi; return b; };
@@ -91,7 +108,9 @@ export function pengaturan({ atur, terapkan, }) {
       })),
     status,
     ...grup('Ibadah', baris('Panduan tajwid', tombol('pil', 'Buka', () => location.hash = '#/tajwid')), baris('Kunci aplikasi saat waktu sholat', tombol('pil', 'Atur', () => location.hash = '#/kunci'))),
+    ...grup('Warna tampilan', kotakWarna()),
     ...grup('Pembaruan',
+      baris('Info update', tombol('pil', 'Lihat', infoUpdate)),
       baris('Cari versi baru', tombol('pil', 'Periksa', async e => { const b = e.currentTarget; b.textContent = 'Memeriksa…'; await cekVersi(); b.textContent = 'Periksa'; })),
       baris('Beri tahu saat ada pembaruan', saklar(baca('beritahu', true), v => simpan('beritahu', v)))),
     ...grup('Bantuan', baris('Kenalan dengan fitur', tombol('pil', 'Putar ulang', () => sambut(true)))),
@@ -162,21 +181,15 @@ export function beranda({ meta }) {
     .catch(() => h.textContent = 'Hadits belum bisa dimuat.');
 }
 
-const kecilkan = (file, lebar, tinggi) => createImageBitmap(file).then(img => {
-  const c = el('canvas'); c.width = lebar; c.height = tinggi;
-  const s = Math.max(lebar / img.width, tinggi / img.height);
-  c.getContext('2d').drawImage(img, (lebar - img.width * s) / 2, (tinggi - img.height * s) / 2, img.width * s, img.height * s);
-  return c.toDataURL('image/jpeg', .82);
-});
 export function halamanProfil() {
   const p = profil(), s = data(), t = tingkat(s.kini);
   const ganti = (k, w, h, cls, teks, label) => {
     const i = el('input'); i.type = 'file'; i.accept = 'image/*';
-    i.onchange = async () => { try { p[k] = await kecilkan(i.files[0], w, h); if (simpan('profil', p)) halamanProfil(); } catch { alert('Gambar tidak bisa dipakai.'); } };
+    i.onchange = async () => { try { const hasil = await potong(i.files[0], w, h, k === 'foto'); i.value = ''; if (hasil) { p[k] = hasil; if (simpan('profil', p)) halamanProfil(); } } catch { alert('Gambar tidak bisa dipakai.'); } };
     const b = tombol(cls, teks, () => i.click()); b.ariaLabel = label; return b;
   };
   const sampul = gambar(p.banner, 'psampul'); sampul.append(ganti('banner', 900, 420, 'pganti', 'Ganti banner', 'Ganti banner'));
-  const foto = ganti('foto', 256, 256, 'pfoto', null, 'Ganti foto profil'); foto.append(gambar(p.foto, 'avatar'), el('i', null, '✎'));
+  const foto = ganti('foto', 384, 384, 'pfoto', null, 'Ganti foto profil'); foto.append(gambar(p.foto, 'avatar'), el('i', null, '✎'));
   const nama = tombol('pnama', `${p.nama || 'Sahabat Quran'} ✎`, () => { const n = prompt('Nama kamu', p.nama ?? ''); if (n != null) { p.nama = n.trim().slice(0, 24); simpan('profil', p); halamanProfil(); } });
   const kartu = el('button', 'pstreak'); kartu.onclick = () => location.hash = '#/streak';
   const atas = el('div'), teks = el('span');

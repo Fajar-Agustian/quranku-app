@@ -19,6 +19,7 @@ jobs:
         run: |
           A=$(ls ikon/raw 2>/dev/null | grep -E '^adzan(_subuh)?\.mp3$' | sed 's/\.mp3//; s/.*/"&"/' | paste -sd,)
           echo "{\"repo\":\"$GITHUB_REPOSITORY\",\"adzan\":[$A]}" > www/versi.json
+          cp CATATAN.md www/catatan.txt
       - run: npx cap sync android
       - run: python3 scripts/manifest-kunci.py
       - name: Nomor versi dan kunci tetap
@@ -51,4 +52,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk quranku.apk
-          gh release create "v$V" quranku.apk --title "Quranku 2.$V" --notes "Perbaikan dan peningkatan."
+          gh release create "v$V" quranku.apk --title "Quranku 2.$V" --notes-file CATATAN.md

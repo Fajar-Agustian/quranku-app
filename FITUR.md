@@ -7,6 +7,8 @@
 - Warna tajwid dasar
 - Ikon: lompat ke ayat, gulir otomatis, tampil/sembunyi terjemahan, pengaturan
 - Ukuran huruf, mode gelap
+- Warna tampilan: pilih palet atau isi kode warna; kartu sholat ikut warna
+- Foto profil dan banner: geser, perbesar, putar
 - Terakhir dibaca; ketuk nomor ayat untuk menandai
 - Offline; tombol kembali Android
 

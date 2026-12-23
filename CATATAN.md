@@ -1,0 +1,19 @@
+Versi 5.0
+- Foto profil dan banner bisa diatur: geser, perbesar, putar.
+- Warna bisa diisi dengan kode warna.
+- Kartu sholat di Beranda ikut warna pilihan.
+
+Versi 4.9
+- Warna tampilan bisa diganti di Pengaturan.
+- Info update: daftar perubahan bisa dibaca di aplikasi.
+
+Versi 4.8
+- Layar kunci sholat didesain ulang.
+
+Versi 4.7
+- Lima tampilan layar kunci dan mode ketat.
+
+Versi 4.6
+- Waktu per kata untuk Yasser Al-Dosari.
+- Suara bacaan tidak lagi bertumpuk.
+- Data online lebih tahan sinyal lemah, tampilan menyesuaikan ukuran layar.

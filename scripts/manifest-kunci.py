@@ -1,3 +1,4 @@
+import os
 p = 'android/app/src/main/AndroidManifest.xml'
 s = open(p).read()
 if 'KunciService' not in s:
@@ -6,3 +7,14 @@ if 'KunciService' not in s:
 <meta-data android:name="android.accessibilityservice" android:resource="@xml/kunci_service"/></service></application>''')
     s = s.replace('</manifest>', '<queries><intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent><intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/></intent></queries></manifest>')
     open(p, 'w').write(s)
+
+# FileProvider untuk memasang APK pembaruan dari dalam aplikasi.
+if 'id.belajar.quranku.fileprovider' not in s:
+    s = s.replace('</application>', '''<provider android:name="androidx.core.content.FileProvider" android:authorities="id.belajar.quranku.fileprovider" android:exported="false" android:grantUriPermissions="true">
+<meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/></provider></application>''')
+    open(p, 'w').write(s)
+os.makedirs('android/app/src/main/res/xml', exist_ok=True)
+open('android/app/src/main/res/xml/file_paths.xml', 'w').write('''<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+<external-files-path name="apk" path="apk/"/>
+</paths>''')

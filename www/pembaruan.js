@@ -43,3 +43,13 @@ function tawarkan(U, rilis, url) {
   };
   kotak.append(el('h2', null, `${rilis.name} tersedia`), status, ya, nanti); layar.append(kotak); document.body.append(layar);
 }
+
+// Riwayat perubahan bawaan versi terpasang, bisa dibaca tanpa internet.
+export async function infoUpdate() {
+  const teks = await fetch('catatan.txt').then(r => r.ok ? r.text() : '').catch(() => '');
+  const tirai = document.createElement('div'), lembar = document.createElement('div'), judul = document.createElement('h2'), isi = document.createElement('p'), tutup = document.createElement('button');
+  tirai.className = 'tirai'; lembar.className = 'lembar'; judul.textContent = 'Info update'; isi.textContent = teks || 'Belum ada catatan.'; isi.style.whiteSpace = 'pre-line'; tutup.textContent = 'Tutup';
+  const buang = () => { tirai.remove(); removeEventListener('hashchange', buang); };
+  tutup.onclick = buang; tirai.onclick = e => { if (e.target === tirai) buang(); }; addEventListener('hashchange', buang);
+  lembar.append(judul, isi, tutup); tirai.append(lembar); document.body.append(tirai);
+}
