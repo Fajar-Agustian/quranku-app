@@ -12,11 +12,12 @@ export async function cekVersi(diam) {
     const { build, version } = await P.App.getInfo();
     const { repo } = await (await fetch('versi.json')).json();
     const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { cache: 'no-store' });
+    if (r.status === 404) return diam || pesan('Belum ada rilis, atau repo GitHub masih privat.');
     if (!r.ok) throw new Error(r.status);
     const rilis = await r.json(), apk = rilis.assets.find(a => a.name.endsWith('.apk'));
     if (apk && Number(rilis.tag_name.slice(1)) > Number(build)) return tawarkan(P.Unduh, rilis, apk.browser_download_url);
     if (!diam) pesan(`✓ Belum ada versi baru. Kamu memakai ${version}.`);
-  } catch { if (!diam) pesan('Gagal memeriksa. Cek koneksi internet.'); }
+  } catch { if (!diam) pesan(navigator.onLine ? 'Gagal memeriksa. Coba lagi sebentar.' : 'Tidak ada internet.'); }
 }
 function tawarkan(U, rilis, url) {
   if (document.querySelector('.baru')) return;

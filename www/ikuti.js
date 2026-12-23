@@ -1,18 +1,23 @@
+import { ambil as unduhData } from './jaring.js';
+import { daftar as daftarSuara, diam } from './suara.js';
 // Sorotan mengikuti murottal: ayat tepat (audio per ayat), kata berupa perkiraan.
 const audio = new Audio();
 // Qori yang punya waktu per kata di api.quran.com (kode equran -> id rekaman).
 const BERWAKTU = { '03': 3, '05': 7 };
+// Yasser Al-Dosari: waktu per kata dari github.com/baklarrrr/quran-timings (CC BY 4.0).
+const YASSER = 'https://cdn.jsdelivr.net/gh/baklarrrr/quran-timings@main/timings/yasser-dosari/';
 const qori = () => { try { return JSON.parse(localStorage.getItem('qori')) || '05'; } catch { return '05'; } };
 const geserQori = () => { try { return Number(localStorage.getItem(`geser-${qori()}`)) || 0; } catch { return 0; } };
 async function waktuAsli(no) {
-  const id = BERWAKTU[qori()]; if (!id) return null;
+  const id = BERWAKTU[qori()]; if (!id && qori() !== '06') return null;
   try {
-    const r = await fetch(`https://api.quran.com/api/v4/chapter_recitations/${id}/${no}?segments=true`); if (!r.ok) return null;
+    const r = await unduhData(id ? `https://api.quran.com/api/v4/chapter_recitations/${id}/${no}?segments=true` : `${YASSER}${no}.json`); if (!r.ok) return null;
     const f = (await r.json()).audio_file;
-    return f?.timestamps?.[0]?.segments?.length ? f : null;
+    return f?.timestamps?.some(t => t.segments?.length) ? f : null;
   } catch { return null; }
 }
 let henti = () => {};
+daftarSuara(audio, () => henti());
 addEventListener('hashchange', () => henti());
 export function pasangIkuti(no, app) {
   henti();
@@ -40,9 +45,9 @@ export function pasangIkuti(no, app) {
   };
   const bersih = () => { baris[i]?.classList.remove('dibaca'); kata.forEach(k => k.classList.remove('sudah')); };
   henti = () => { jalan = false; app.querySelector('.ikutgeser')?.setAttribute('hidden', ''); audio.pause(); bersih(); tombol.textContent = 'Ikuti murottal'; };
-  const gagal = () => { henti(); tombol.textContent = 'Gagal. Perlu internet, ketuk lagi'; };
+  const gagal = () => { henti(); tombol.textContent = navigator.onLine ? 'Gagal memuat audio, ketuk lagi' : 'Tidak ada internet, ketuk lagi'; };
   async function main(n, lanjut) {
-    bersih(); i = n; jalan = true;
+    diam(audio); bersih(); i = n; jalan = true;
     tombol.textContent = 'Berhenti';
     baris[i].classList.add('dibaca'); baris[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
     kata = pecah(baris[i].querySelector('.arab'));
@@ -61,7 +66,7 @@ export function pasangIkuti(no, app) {
         return;
       }
       if (!daftar) {
-        const r = await fetch(`https://equran.id/api/v2/surat/${no}`); if (!r.ok) throw 0;
+        const r = await unduhData(`https://equran.id/api/v2/surat/${no}`); if (!r.ok) throw 0;
         daftar = (await r.json()).data.ayat;
       }
       if (!jalan || i !== n) return;
@@ -76,8 +81,8 @@ export function pasangIkuti(no, app) {
       const w = asli.timestamps[i], ms = audio.currentTime * 1000;
       if (ms >= w.timestamp_to) return i + 1 < baris.length ? main(i + 1, true) : henti();
       // Tanda waqaf yang berdiri sendiri tidak dihitung sebagai kata.
-      const nyata = kata.filter(k => /\p{L}/u.test(k.textContent)), seg = w.segments.filter(s => s.length > 2);
-      const jumlah = Math.max(...seg.map(s => s[0]));
+      const nyata = kata.filter(k => /\p{L}/u.test(k.textContent)), seg = (w.segments ?? []).filter(s => s.length > 2);
+      const jumlah = Math.max(1, ...seg.map(s => s[0]));
       const kini = seg.filter(s => ms >= s.at(-2)).reduce((a, s) => Math.max(a, s[0]), 0);
       const sampai = Math.round(kini / jumlah * nyata.length);
       nyata.forEach((k, n) => k.classList.toggle('sudah', n < sampai));

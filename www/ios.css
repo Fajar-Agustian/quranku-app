@@ -138,3 +138,12 @@ body:has(.pulau) #app{padding-top:44px}
 @keyframes tiba{from{opacity:0;translate:var(--dx,0) 10px}}
 .ikutgeser{position:sticky;bottom:64px;display:flex;justify-content:center;gap:8px}
 .ikutgeser button{background:var(--kartu);color:var(--teks);border-radius:99px;padding:8px 14px;font-size:13px}.ikutgeser[hidden]{display:none}
+/* Responsif: HP kecil, HP besar, tablet, dan layar mendatar */
+#app{width:100%;max-width:680px;margin-inline:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#app img{max-width:100%}
+button,select,input{touch-action:manipulation}
+#app .putar .mini{max-width:640px;margin-inline:auto}
+#app .putar .cover{width:min(62%,300px,42vh)}
+.lembar{max-width:640px;margin-inline:auto}
+@media (max-width:360px){#app h1{font-size:27px}#app .baris,#app .lagu{font-size:15px}#app .baris{gap:10px;padding-inline:12px}#app .baris>span:first-child:not(:only-child){width:42px;height:42px}#app .baris::after{left:64px}#app .aksi{gap:8px;padding-inline:12px}#tab{left:6px;right:6px;font-size:11px}.set{font-size:14px}.ingat{gap:6px}}
+@media (orientation:landscape) and (max-height:500px){#app h1{font-size:26px;padding-top:6px}#app .putar .cover{width:150px}.kiblat .piring{width:140px;height:140px}}

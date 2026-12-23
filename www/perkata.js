@@ -1,9 +1,10 @@
+import { ambil as unduhData } from './jaring.js';
 // Arti per kata dari api.quran.com. Disimpan di cache HP setelah dibuka sekali.
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 async function ambil(url) {
   const c = await window.caches?.open('perkata'), ada = await c?.match(url);
   if (ada) return ada.json();
-  const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+  const r = await unduhData(url); if (!r.ok) throw new Error(r.status);
   c?.put(url, r.clone()); return r.json();
 }
 export async function perKata(no, app) {

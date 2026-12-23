@@ -1,3 +1,4 @@
+import { ambil as unduhData } from './jaring.js';
 // Dzikir, Doa (kumpulan + pribadi + latar).
 import { oc } from './oc.js';
 const app = document.getElementById('app');
@@ -123,7 +124,7 @@ export async function doa(g) {
   let semua = baca('doa', null);
   if (!semua) {
     try {
-      const r = await fetch('https://equran.id/api/doa'); if (!r.ok) throw 0;
+      const r = await unduhData('https://equran.id/api/doa'); if (!r.ok) throw 0;
       const j = await r.json(); semua = Array.isArray(j) ? j : j.data;
       if (!semua?.length) throw 0; simpan('doa', semua);
     } catch { if (location.hash === alamat) app.append(el('p', 'galat', 'Buka sekali dengan internet untuk menyimpan kumpulan doa.')); return; }

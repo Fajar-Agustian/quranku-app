@@ -1,3 +1,4 @@
+import { ambil as unduhData } from './jaring.js';
 // Perpustakaan hadits: kitab > daftar isi > daftar hadits > detail. Sumber: fawazahmed0/hadith-api.
 import { bintang } from './bintang.js';
 const app = document.getElementById('app');
@@ -8,7 +9,7 @@ const db = new Promise((ok, no) => { const r = indexedDB.open('hadits', 1); r.on
 const idb = async (mode, aksi) => { const d = await db; return new Promise((ok, no) => { const t = d.transaction('kitab', mode), r = aksi(t.objectStore('kitab')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); }); };
 const memori = {};
 async function unduh(id) {
-  const ambil = async l => { const r = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${l}-${id}.min.json`); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const ambil = async l => { const r = await unduhData(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${l}-${id}.min.json`, `https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/${l}-${id}.min.json`); if (!r.ok) throw new Error(r.status); return r.json(); };
   const [ar, idn] = await Promise.all([ambil('ara'), ambil('ind')]);
   const arab = new Map(ar.hadiths.map(h => [h.hadithnumber, h])), bab = {};
   for (const h of idn.hadiths) if (h.text) (bab[h.reference?.book ?? 0] ??= []).push([h.hadithnumber, arab.get(h.hadithnumber)?.text ?? '', h.text, (h.grades?.length ? h.grades : arab.get(h.hadithnumber)?.grades ?? []).map(g => `${g.grade} (${g.name})`)]);

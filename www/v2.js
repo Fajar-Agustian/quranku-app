@@ -1,3 +1,5 @@
+import { daftar as daftarSuara } from './suara.js';
+import { ambil as unduhData } from './jaring.js';
 import { kartuKiblat } from './kiblat.js';
 import { sebut } from './sholat.js';
 import { ceklis } from './ceklis.js';
@@ -63,10 +65,11 @@ addEventListener('touchstart', e => { if (!e.target.closest('button')) stopGulir
 
 /* Murottal: diunduh per surah ke penyimpanan aplikasi */
 const audio = new Audio();
+daftarSuara(audio);
 const qori = () => { try { const q = JSON.parse(localStorage.getItem('qori')); return /^0[1-6]$/.test(q) ? q : '05'; } catch { return '05'; } };
 const berkas = no => ({ path: `murottal/${qori()}-${no}.mp3`, directory: 'DATA' });
 export async function alamat(no) {
-  const r = await fetch(`https://equran.id/api/v2/surat/${no}`); if (!r.ok) throw new Error(r.status);
+  const r = await unduhData(`https://equran.id/api/v2/surat/${no}`); if (!r.ok) throw new Error(r.status);
   return (await r.json()).data.audioFull[qori()];
 }
 export const namaBerkas = no => `${qori()}-${no}.mp3`;

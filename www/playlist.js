@@ -1,5 +1,7 @@
+import { daftar as daftarSuara } from './suara.js';
 import { alamat, tersimpan, tutupPemain, latar, namaBerkas } from './v2.js';
 const app = document.getElementById('app'), audio = new Audio();
+daftarSuara(audio);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const tombol = (c, x, f) => { const b = el('button', c, x); b.onclick = f; return b; };
 const album = () => { try { return JSON.parse(localStorage.getItem('album')) || {}; } catch { return {}; } };
