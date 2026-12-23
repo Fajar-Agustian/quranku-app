@@ -6,6 +6,9 @@
     "LocalNotifications": {
       "smallIcon": "ic_stat_quranku",
       "iconColor": "#17602F"
+    },
+    "SystemBars": {
+      "insetsHandling": "disable"
     }
   }
 }

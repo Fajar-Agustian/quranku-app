@@ -1,3 +1,6 @@
+Versi 5.3
+- Status bar dan tombol navigasi HP tidak lagi menimpa tampilan aplikasi.
+
 Versi 5.2
 - Cadangan: lewat lembar Bagikan, salinan teks lebih pendek (tanpa foto), dan simpan ke Documents bila berbagi gagal.
 

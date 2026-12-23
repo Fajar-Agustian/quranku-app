@@ -11,7 +11,7 @@
 .lipat{color:var(--hijautua);font-weight:700;padding:16px 18px 6px;display:block}
 #app .arab~.lipat+.harti,.harti{padding:0 18px 20px;line-height:1.7;font-size:calc(16px*var(--skala))}
 .lipat+.arab{padding:8px 18px;margin:0}
-.haksi{position:sticky;bottom:calc(110px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;margin:0 12px;padding:6px;background:var(--bg);border:1px solid var(--garis);border-radius:99px}.haksi button{padding:10px;font-size:13px;font-weight:700}
+.haksi{position:sticky;bottom:calc(110px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));display:flex;justify-content:space-around;margin:0 12px;padding:6px;background:var(--bg);border:1px solid var(--garis);border-radius:99px}.haksi button{padding:10px;font-size:13px;font-weight:700}
 .hmuat{display:grid;justify-items:center;gap:12px;padding:60px 20px;color:var(--redup)}
 .bintang{display:inline-block;width:30px;height:30px;vertical-align:middle;color:var(--hijautua)}.bintang svg{width:100%;height:100%;stroke-width:1.6}
 .bintang .isi{fill:currentColor;stroke:none;opacity:.35;clip-path:inset(var(--p) 0 0 0);transition:clip-path .6s}

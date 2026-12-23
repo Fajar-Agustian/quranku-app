@@ -3,7 +3,7 @@
 body.gelap{--bg:#101112;--teks:#f2f2f2;--redup:#a0a0a5;--kartu:#1d1e20;--garis:#333;--hijau:#173d22;--hijautua:#a9f0b4;--arti:#8cc7c3;--arab:#eee}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--teks);font-family:Inter,Roboto,system-ui,sans-serif}
-#app{max-width:600px;margin:auto;padding:env(safe-area-inset-top) 0 40px}
+#app{max-width:600px;margin:auto;padding:var(--safe-area-inset-top,env(safe-area-inset-top,0px)) 0 40px}
 button,input{font:inherit;color:inherit;background:none;border:0}
 .bar{display:flex;align-items:center;gap:6px;padding:6px 11px 0}
 .kembali{width:24px;height:24px;width:35px;height:35px;border-radius:50%;background:var(--kartu);display:grid;place-items:center;margin-right:auto}
@@ -30,7 +30,7 @@ body.tanpa-arti .arti{font-size:0;padding:4px 0}
 .cari{margin:10px 11px;width:calc(100% - 22px);background:var(--kartu);border-radius:12px;padding:10px 14px}
 .baris{display:flex;width:100%;gap:12px;align-items:center;padding:11px 13px;border-bottom:1px solid var(--garis);text-align:left}
 .baris span:nth-child(2){flex:1}.baris small{display:block;color:var(--redup)}.baris b.a{font:20px LPMQ,serif}
-#lembar{position:fixed;inset:auto 0 0;max-width:600px;margin:auto;background:var(--kartu);border-radius:20px 20px 0 0;padding:16px 18px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px #0003}
+#lembar{position:fixed;inset:auto 0 0;max-width:600px;margin:auto;background:var(--kartu);border-radius:20px 20px 0 0;padding:16px 18px calc(24px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));box-shadow:0 -4px 24px #0003}
 #lembar[hidden]{display:none}
 #lembar label{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
 #lembar button{font-weight:700;color:var(--hijautua);padding:8px 0}
