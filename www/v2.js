@@ -1,3 +1,5 @@
+import { kartuKiblat } from './kiblat.js';
+import { sebut } from './sholat.js';
 import { ceklis } from './ceklis.js';
 import { waktuSholat } from './sholat.js';
 const app = document.getElementById('app'), pemain = document.getElementById('pemain');
@@ -34,17 +36,14 @@ export function tab(bagian) {
   const n = nama.findIndex(k => TUJUAN[k].slice(2) === bagian);
   nav.hidden = n < 0; document.body.classList.toggle('bertab', n >= 0);
   if (n < 0) return;
+  const lama = Number(app.dataset.tab ?? n); app.dataset.tab = n;
+  app.style.setProperty('--dx', `${Math.sign(n - lama) * 22}px`);
   sorot(n); geser(n * lebar());
 }
 
-/* Animasi: muncul saat digulir */
-const tampil = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
-  e.target.classList.add('tampil'); tampil.unobserve(e.target);
-}));
+// Pindah halaman langsung tampil; hanya indikator tab yang bergeser.
 export function animasikan() {
-  tampil.disconnect();
   app.classList.remove('masuk'); void app.offsetWidth; app.classList.add('masuk');
-  app.querySelectorAll('.ayat,.baris,.hadits').forEach(x => { x.classList.add('muncul'); tampil.observe(x); });
 }
 
 /* Gulir otomatis yang halus */
@@ -140,7 +139,7 @@ export function halamanSholat() {
   const [lanjut, target] = [0, 1, 2].flatMap(i => waktuSholat(new Date(Date.now() + i * 864e5), lok.lat, lok.lng)).find(([n, t]) => n !== 'Terbit' && t > kini);
   const jam = t => t.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   const sisa = el('small'), hero = el('div', 'hero utama'), kartu = el('section', 'grup');
-  hero.append(el('small', null, 'Sholat berikutnya'), el('b', null, `${lanjut} ${jam(target)}`), sisa);
+  hero.append(el('small', null, 'Sholat berikutnya'), el('b', null, `${sebut(lanjut, target)} ${jam(target)}`), sisa);
   app.append(hero, kartu);
   const hitung = () => {
     const m = Math.ceil((target - Date.now()) / 6e4);
@@ -149,6 +148,7 @@ export function halamanSholat() {
   };
   clearInterval(jeda); hitung(); jeda = setInterval(() => sisa.isConnected ? hitung() : clearInterval(jeda), 15000);
   kartu.append(ceklis(lok));
+  app.append(kartuKiblat(lok));
   const pilih = el('select', 'cari'); pilih.append(new Option('Pilih kota', ''), ...Object.keys(KOTA).map(k => new Option(k)));
   pilih.onchange = () => { const k = KOTA[pilih.value]; if (k) pakai({ nama: pilih.value, lat: k[0], lng: k[1] }); };
   const gps = tombol('cari', lok.nama === 'Lokasi saya' ? '✓ Sudah berada di lokasi Anda' : 'Pakai lokasi saya', async () => {

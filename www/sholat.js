@@ -7,6 +7,8 @@ function matahari(jd) {
   const ra = mod(Math.atan2(cos(e) * sin(L), cos(L)) / R / 15, 24);
   return { dek: Math.asin(sin(e) * sin(L)) / R, eqt: mod(q / 15 - ra + 12, 24) - 12 };
 }
+// Hari Jumat, Dzuhur ditampilkan sebagai Jumat (nama simpanan tetap 'Dzuhur').
+export const sebut = (nama, tgl = new Date()) => nama === 'Dzuhur' && tgl.getDay() === 5 ? 'Jumat' : nama;
 export function waktuSholat(tgl, lat, lng) {
   const jd = Date.UTC(tgl.getFullYear(), tgl.getMonth(), tgl.getDate()) / 864e5 + 2440587.5 - lng / 360;
   const { dek, eqt } = matahari(jd + .5), dzuhur = 12 - eqt - lng / 15; // jam UTC

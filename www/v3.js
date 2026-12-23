@@ -2,7 +2,7 @@
 import { tajwid } from './tajwid.js';
 import { kartuQori, mulaiNanti } from './playlist.js';
 import { sambut } from './sambutan.js';
-import { waktuSholat } from './sholat.js';
+import { sebut, waktuSholat } from './sholat.js';
 import { ekspor, impor } from './v4.js';
 import { kartu as kartuApi } from './api.js';
 import { rayakan, minggu } from './runtun.js';
@@ -60,6 +60,16 @@ export async function mushaf(no, { meta, muat, posisi }) {
   simpan('akhir', [s0, a0]); catatBaca();
 }
 
+// kunci, label, jam bawaan, judul, isi, halaman tujuan, hari (6 = Jumat)
+const INGAT = [
+  ['baca', 'Baca harian', '18:00', 'Waktunya mengaji', 'Lanjutkan bacaanmu hari ini, walau satu ayat.', '#/beranda'],
+  ['hadits', 'Hadits harian', '07:00', 'Hadits hari ini', 'Luangkan sebentar untuk membaca satu hadits.', '#/hadits'],
+  ['mulk', 'Al-Mulk sebelum tidur', '21:00', 'Al-Mulk sebelum tidur', 'Baca Surah Al-Mulk sebelum beristirahat.', '#/67'],
+  ['kahfi', 'Al-Kahfi hari Jumat', '08:00', 'Jumat: Al-Kahfi', 'Sempatkan membaca Surah Al-Kahfi hari ini.', '#/18', 6],
+  ['pagi', 'Dzikir pagi', '05:30', 'Dzikir pagi', 'Awali hari dengan dzikir.', '#/dzikir'],
+  ['petang', 'Dzikir petang', '16:30', 'Dzikir petang', 'Saatnya dzikir petang.', '#/dzikir'],
+];
+window.Capacitor?.Plugins?.LocalNotifications?.addListener('localNotificationActionPerformed', e => { const ke = e.notification.extra?.ke; if (ke) location.hash = ke; });
 export function pengaturan({ atur, terapkan, }) {
   const set = k => v => { atur[k] = v; terapkan(); };
   const geser = isian('range', atur.skala, v => set('skala')(Number(v))); geser.min = .8; geser.max = 1.6; geser.step = .1; geser.value = atur.skala;
@@ -75,7 +85,10 @@ export function pengaturan({ atur, terapkan, }) {
     el('p', 'judul', 'Pilih qori'), kartuQori(() => { mulaiNanti(); location.hash = '#/playlist'; }),
     ...grup('Pengingat',
       baris('Notifikasi waktu sholat', saklar(p.sholat, ubah('sholat'))),
-      baris('Pengingat baca harian', isian('time', p.baca ?? '', ubah('baca')))),
+      ...INGAT.map(([k, nama, awal]) => {
+        const jam = isian('time', p[k] || awal, v => p[k] && ubah(k)(v || awal)), s = saklar(!!p[k], on => ubah(k)(on ? jam.value || awal : ''));
+        const isi = el('span', 'ingat'); isi.append(jam, s); const d = el('div', 'set', nama); d.append(isi); jam.setAttribute('aria-label', `Jam ${nama}`); s.setAttribute('aria-label', nama); return d;
+      })),
     status,
     ...grup('Ibadah', baris('Panduan tajwid', tombol('pil', 'Buka', () => location.hash = '#/tajwid')), baris('Kunci aplikasi saat waktu sholat', tombol('pil', 'Atur', () => location.hash = '#/kunci'))),
     ...grup('Pembaruan',
@@ -98,13 +111,13 @@ export async function jadwalkan(minta) {
     const p = baca('ingat', {}), semua = [], mati = baca('adzanMati', []);
     const { adzan = [] } = await fetch('versi.json').then(r => r.json()).catch(() => ({}));
     for (const a of adzan) await N.createChannel({ id: a, name: a === 'adzan_subuh' ? 'Adzan Subuh' : 'Adzan', importance: 5, sound: `${a}.mp3`, vibration: true });
-    const harian = (id, jam, title, body) => { if (!/^\d\d:\d\d$/.test(jam)) return; const [hour, minute] = jam.split(':').map(Number); semua.push({ id, title, body, schedule: { on: { hour, minute }, allowWhileIdle: true } }); };
-    harian(1, p.baca, '📖 Waktunya mengaji', 'Lanjutkan bacaanmu hari ini, walau satu ayat.');
+    const harian = (id, jam, title, body, ke, weekday) => { if (!/^\d\d:\d\d$/.test(jam)) return; const [hour, minute] = jam.split(':').map(Number); semua.push({ id, title, body, extra: { ke }, schedule: { on: { ...(weekday && { weekday }), hour, minute }, allowWhileIdle: true } }); };
+    INGAT.forEach(([k, , , judul, isi, ke, weekday], n) => harian(n + 1, p[k], judul, isi, ke, weekday));
     if (p.sholat) {
       const l = baca('lokasi', { lat: -6.2, lng: 106.82 });
       for (let d = 0; d < 7; d++) waktuSholat(new Date(Date.now() + d * 864e5), l.lat, l.lng).forEach(([nama, at], i) => {
         const suara = nama === 'Subuh' && adzan.includes('adzan_subuh') ? 'adzan_subuh' : adzan[0];
-        if (nama !== 'Terbit' && !mati.includes(nama) && at > new Date()) semua.push({ ...(suara && { channelId: suara, sound: `${suara}.mp3` }), id: 100 + d * 10 + i, title: `🕌 Saatnya sholat ${nama}`, body: `Sudah masuk waktu ${nama}. Yuk, sholat dulu.`, schedule: { at, allowWhileIdle: true } });
+        if (nama !== 'Terbit' && !mati.includes(nama) && at > new Date()) semua.push({ ...(suara && { channelId: suara, sound: `${suara}.mp3` }), id: 100 + d * 10 + i, title: `Saatnya sholat ${sebut(nama, at)}`, body: `Sudah masuk waktu ${sebut(nama, at)}. Yuk, sholat dulu.`, extra: { ke: '#/sholat' }, schedule: { at, allowWhileIdle: true } });
       });
     }
     semua.forEach(x => Object.assign(x, { smallIcon: 'ic_stat_quranku', iconColor: '#17602F' }));

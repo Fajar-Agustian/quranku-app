@@ -1,5 +1,5 @@
 // Daftar centang sholat wajib + mode sunnah, dengan sakelar adzan per waktu.
-import { waktuSholat } from './sholat.js';
+import { sebut, waktuSholat } from './sholat.js';
 import { sinkron } from './kunci.js';
 import { jadwalkan } from './v3.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -37,18 +37,18 @@ export function ceklis(lok) {
         if (!ya && !ringan && geser === 0) sinkron({ selesai: +jam });
         gambar();
       });
-      c.ariaLabel = `Tandai ${nama}`; c.disabled = belum(jam); c.setAttribute('aria-pressed', ya);
-      b.append(c, el('span', null, nama), el('b', null, jam.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })));
+      c.ariaLabel = `Tandai ${sebut(nama, hari)}`; c.disabled = belum(jam); c.setAttribute('aria-pressed', ya);
+      b.append(c, el('span', null, sebut(nama, hari)), el('b', null, jam.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })));
       if (!ringan) {
-        const bunyi = !mati.includes(nama), s = tombol('lonceng', bunyi ? '🔔' : '🔕', () => { simpan('adzanMati', bunyi ? [...mati, nama] : mati.filter(x => x !== nama)); jadwalkan(false); gambar(); });
-        s.ariaLabel = `Adzan ${nama}`; b.append(s);
+        const bunyi = !mati.includes(nama), s = tombol(`lonceng${bunyi ? '' : ' bisu'}`, '', () => { simpan('adzanMati', bunyi ? [...mati, nama] : mati.filter(x => x !== nama)); jadwalkan(false); gambar(); });
+        s.ariaLabel = `Adzan ${sebut(nama, hari)}`; s.innerHTML = `<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4${bunyi ? '' : 'M4 4l16 16'}"/></svg>`; b.append(s);
       } else b.append(el('small', null, 'Sunnah'));
       kartu.append(b);
     }
     const aksi = el('div', 'deret');
     aksi.append(tombol('pil', ingat.sholat ? 'Adzan aktif ✓' : 'Nyalakan adzan', async () => { simpan('ingat', { ...ingat, sholat: !ingat.sholat }); const pesan = await jadwalkan(true); gambar(); if (pesan) kartu.append(el('p', 'sub tengah', pesan)); }),
       tombol('pil', sunnah ? 'Mode sunnah ✓' : 'Mode sunnah', () => { simpan('sunnah', !sunnah); gambar(); }),
-      tombol('pil', '🔒 Kunci aplikasi', () => location.hash = '#/kunci'));
+      tombol('pil', 'Kunci aplikasi', () => location.hash = '#/kunci'));
     kartu.append(aksi);
   };
   geser = 0; gambar(); return kartu;

@@ -104,3 +104,37 @@ body.gelap{--chip:#173d22;--garis:#2c2c2e}
 .gaya>button:not(.psaklar){display:grid;justify-items:center;gap:6px;padding:10px 4px;border:2px solid var(--garis);border-radius:16px;color:var(--teks)}.gaya>button.pilih{border-color:var(--aksen)}
 .gaya i{width:70px;height:20px;border-radius:99px;border:1px solid var(--garis)}
 body:has(.pulau) #app{padding-top:44px}
+/* Kunci sholat */
+.hkunci{padding:calc(10px + env(safe-area-inset-top)) 16px 32px}
+#app .hkunci h1{padding:12px 0 2px}.hkunci .ket{color:var(--redup);margin:4px 0 14px;font-size:14px}
+.hkunci .bundar{width:42px;height:42px;border-radius:50%;background:var(--kartu);color:var(--teks);font-size:24px}
+#app .hkunci .grup{margin:0 0 12px}#app .hkunci .cari{width:100%;margin:0 0 8px}.hkunci [hidden]{display:none!important}
+.hkunci .beri{width:calc(100% - 24px);margin:0 12px 12px;padding:12px;border-radius:99px;background:var(--aksen);color:#fff;font-weight:700}
+.hkunci .dua{display:flex;gap:10px}.hkunci .dua div{flex:1;display:grid;justify-items:center;padding:12px;border-radius:18px;background:var(--chip);color:var(--hijautua)}.hkunci .dua b{font-size:28px}
+.hkunci .segmen{display:flex;background:var(--kartu);border-radius:99px;padding:4px;margin-bottom:8px}.hkunci .segmen button{flex:1;padding:10px;border-radius:99px;color:var(--teks);font-weight:700}.hkunci .segmen .aktif{background:var(--aksen);color:#fff}
+/* Kiblat, pengingat, lonceng */
+#app .kiblat{display:grid;justify-items:center;gap:10px;padding:16px;text-align:center}
+.kiblat .piring{position:relative;width:180px;height:180px;border-radius:50%;border:3px solid var(--garis);transition:transform .15s linear}
+.kiblat .piring span{position:absolute;top:6px;left:0;right:0;font-weight:800}
+.kiblat .piring i{position:absolute;inset:0}.kiblat .piring i::before{content:"";position:absolute;left:calc(50% - 10px);top:22px;border:10px solid transparent;border-bottom:64px solid var(--aksen);border-top:0}
+.kiblat.pas .piring{border-color:var(--aksen);background:var(--chip)}
+.ingat{display:flex;gap:10px;align-items:center}
+.lonceng svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.lonceng.bisu{opacity:.4}
+.ingat input[type=time]{width:112px}
+/* Pindah halaman ringan: tanpa animasi masuk dan tanpa blur */
+.hero,.ubin,.sapa,.avatar,.apikartu,#tab button.aktif svg{animation:none!important}
+#tab{background:var(--bg);backdrop-filter:none}
+#tab:not(.tekan) .lensa{transition:transform .2s ease-out}
+#app .baris,#app .lagu,#app .hadits{content-visibility:auto;contain-intrinsic-size:auto 76px}
+/* Masuk bertahap: hanya geser dan pudar, halaman lama langsung hilang */
+@media (prefers-reduced-motion:no-preference){
+#app.masuk>*{animation:tiba .24s cubic-bezier(.2,.8,.2,1) backwards!important}
+#app.masuk>:nth-child(2){animation-delay:.03s!important}#app.masuk>:nth-child(3){animation-delay:.06s!important}
+#app.masuk>:nth-child(4){animation-delay:.09s!important}#app.masuk>:nth-child(5){animation-delay:.12s!important}
+#app.masuk>:nth-child(n+6):nth-child(-n+10){animation-delay:.15s!important}
+#app.masuk>:nth-child(n+11){animation:none!important}
+#tab button.aktif svg{animation:pantul .3s cubic-bezier(.3,1.8,.4,1)!important}
+}
+@keyframes tiba{from{opacity:0;translate:var(--dx,0) 10px}}
+.ikutgeser{position:sticky;bottom:64px;display:flex;justify-content:center;gap:8px}
+.ikutgeser button{background:var(--kartu);color:var(--teks);border-radius:99px;padding:8px 14px;font-size:13px}.ikutgeser[hidden]{display:none}

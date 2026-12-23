@@ -179,13 +179,13 @@ async function rute() {
 }
 window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
   if (!lembar.hidden) lembar.hidden = true;
+  else if (['#/atur', '#/kunci', '#/tajwid'].includes(location.hash)) history.back();
   else if (location.hash.split('/').length > 2) location.hash = location.hash.split('/').slice(0, -1).join('/');
   else if (location.hash.length > 2) location.hash = '#/';
   else window.Capacitor.Plugins.App.exitApp();
 });
 addEventListener('hashchange', () => {
-  if (!document.startViewTransition) return rute();
-  document.startViewTransition(() => Promise.race([rute(), new Promise(ok => setTimeout(ok, 80))]));
+  rute();
 });
 terapkanTajwid(); terapkan(); if (!location.hash) history.replaceState(null, '', '#/beranda'); rute().then(() => sambut()); v3.jadwalkan(false);
 const segar = () => { if (!document.hidden) sinkron().then(cekKunci).catch(() => {}); };
