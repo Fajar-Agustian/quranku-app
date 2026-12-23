@@ -12,27 +12,66 @@ const baris = (no, judul, ket, aksi) => { const b = tombol('baris', null, aksi),
 const kepala = (judul, kembali) => app.replaceChildren(tombol('pil balik', '‹ Kembali', () => location.hash = kembali), el('h1', null, judul));
 const arab = teks => { const p = el('p', 'arab tengah', teks); p.lang = 'ar'; return p; };
 
-const KUNCI = { atur: 'object', tandai: 'array', akhir: 'array', hari: 'array', profil: 'object', ingat: 'object', lokasi: 'object', qori: 'string', dzikir: 'object', doaku: 'array', latarDoa: 'object', niat: 'object', ceklis: 'object', adzanMati: 'array' };
+// null = tipe apa pun diterima.
+const KUNCI = { atur: 'object', tandai: 'array', akhir: 'array', hari: 'array', profil: 'object', ingat: 'object', lokasi: 'object', qori: 'string', dzikir: 'object', doaku: 'array', latarDoa: 'object', niat: 'object', ceklis: 'object', adzanMati: 'array', kunci: 'object', album: 'object', pulau: 'object', mutu: null, acak: null, ulang: null, jamTidur: null, sunnah: null, tajwidMati: null, tandaHadits: null, beritahu: null, kenalan: null, doa: null };
 const jenis = v => Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v;
-export async function ekspor() {
-  const data = JSON.stringify({ app: 'quranku', data: Object.fromEntries(Object.keys(KUNCI).map(k => [k, baca(k, undefined)])) }), nama = 'quranku-cadangan.json', p = cap();
-  try {
-    if (p) {
+function cadangan() {
+  const data = {}, mentah = {};
+  for (const k of [...Object.keys(KUNCI), ...['01', '02', '03', '04', '05', '06'].map(q => `geser-${q}`)]) { const v = baca(k, undefined); if (v !== undefined) data[k] = v; }
+  try { const w = localStorage.getItem('warna'); if (w) mentah.warna = w; } catch {}
+  return JSON.stringify({ app: 'quranku', data, mentah });
+}
+function lembar(judul, ...isi) {
+  const tirai = el('div', 'tirai'), kotak = el('div', 'lembar cadang'), status = el('p', 'status');
+  const buang = () => { tirai.remove(); removeEventListener('hashchange', buang); };
+  addEventListener('hashchange', buang); tirai.onclick = e => { if (e.target === tirai) buang(); };
+  kotak.append(el('h2', null, judul), ...isi, status, tombol('', 'Tutup', buang)); tirai.append(kotak); document.body.append(tirai);
+  return t => status.textContent = t;
+}
+export function ekspor() {
+  const data = cadangan(), nama = `quranku-cadangan-${new Date().toISOString().slice(0, 10)}.json`;
+  const kotak = el('textarea'); kotak.readOnly = true; kotak.hidden = true; kotak.value = data;
+  const simpanFile = async () => {
+    const p = cap();
+    if (!p) {
+      const a = el('a'), url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+      a.href = url; a.download = nama; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+      return pesan('Cek folder Download. Kalau tidak ada, pakai "Salin teks".');
+    }
+    try {
       const { uri } = await p.Filesystem.writeFile({ path: nama, directory: 'CACHE', data, encoding: 'utf8' });
-      await p.Share.share({ title: 'Cadangan Quranku', files: [uri] });
-    } else { const a = el('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = nama; a.click(); }
-  } catch { alert('Ekspor dibatalkan atau gagal.'); }
+      await p.Share.share({ title: nama, files: [uri] });
+      pesan('Cadangan dibagikan.');
+    } catch (e) { pesan(/cancel/i.test(e?.message) ? 'Dibatalkan.' : `Gagal: ${e?.message ?? e}. Pakai "Salin teks".`); }
+  };
+  const salin = async () => {
+    try { await navigator.clipboard.writeText(data); pesan('Tersalin. Tempel dan simpan di Catatan atau chat pribadi.'); }
+    catch { kotak.hidden = false; kotak.select(); pesan('Tekan lama pada teks, pilih semua, lalu salin.'); }
+  };
+  const pesan = lembar('Cadangkan data', tombol('utama2', 'Simpan / bagikan file', simpanFile), tombol('', 'Salin teks cadangan', salin), kotak);
+}
+function pulihkan(teks, pesan) {
+  let j;
+  try { j = JSON.parse(teks.trim()); if (j.app !== 'quranku' || !j.data) throw 0; }
+  catch { return pesan('Ini bukan cadangan Quranku, atau teksnya terpotong.'); }
+  if (!confirm('Data sekarang akan ditimpa. Lanjutkan?')) return;
+  try {
+    for (const [k, v] of Object.entries(j.data)) {
+      const t = k.startsWith('geser-') ? null : KUNCI[k];
+      if (t !== undefined && (t === null || jenis(v) === t)) localStorage.setItem(k, JSON.stringify(v));
+    }
+    if (/^#[0-9a-f]{6}$/i.test(j.mentah?.warna)) localStorage.setItem('warna', j.mentah.warna);
+  } catch { return pesan('Penyimpanan penuh. Data tidak lengkap dipulihkan.'); }
+  location.reload();
 }
 export function impor() {
-  const i = el('input'); i.type = 'file'; i.accept = '.json,application/json';
-  i.onchange = async () => {
-    try {
-      const f = i.files[0]; if (f.size > 3e6) throw 0;
-      const j = JSON.parse(await f.text()); if (j.app !== 'quranku') throw 0;
-      if (!confirm('Data sekarang akan ditimpa. Lanjutkan?')) return;
-      for (const [k, t] of Object.entries(KUNCI)) if (jenis(j.data[k]) === t) simpan(k, j.data[k]);
-      location.reload();
-    } catch { alert('File cadangan tidak valid.'); }
+  // Tanpa filter jenis: sebagian HP mengabu-abukan file .json.
+  const file = el('input'); file.type = 'file'; file.hidden = true;
+  file.onchange = async () => {
+    const f = file.files[0]; file.value = ''; if (!f) return;
+    if (f.size > 3e7) return pesan('File terlalu besar.');
+    try { pulihkan(await f.text(), pesan); } catch { pesan('File tidak bisa dibaca.'); }
   };
-  i.click();
+  const kotak = el('textarea'); kotak.placeholder = 'Atau tempel teks cadangan di sini';
+  const pesan = lembar('Pulihkan data', tombol('utama2', 'Pilih file cadangan', () => file.click()), file, kotak, tombol('', 'Pulihkan dari teks', () => pulihkan(kotak.value, pesan)));
 }

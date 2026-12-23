@@ -9,6 +9,7 @@
 - Ukuran huruf, mode gelap
 - Warna tampilan: pilih palet atau isi kode warna; kartu sholat ikut warna
 - Foto profil dan banner: geser, perbesar, putar
+- Cadangan data lewat file atau teks (warna, kunci, playlist)
 - Terakhir dibaca; ketuk nomor ayat untuk menandai
 - Offline; tombol kembali Android
 

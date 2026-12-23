@@ -1,3 +1,7 @@
+Versi 5.1
+- Cadangkan dan pulihkan data diperbaiki: bisa lewat file atau salin-tempel teks.
+- Cadangan kini memuat warna, pengaturan kunci, dan playlist.
+
 Versi 5.0
 - Foto profil dan banner bisa diatur: geser, perbesar, putar.
 - Warna bisa diisi dengan kode warna.
