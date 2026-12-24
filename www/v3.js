@@ -101,6 +101,7 @@ export function pengaturan({ atur, terapkan, }) {
     ...grup('Tampilan',
       baris('Mode baca', opsi([['arti', 'Per ayat + terjemah'], ['mushaf', 'Mushaf']], atur.mode ?? 'arti', set('mode'))),
       baris('Ukuran huruf', geser),
+      baris('Getar saat tombol ditekan', saklar(atur.getar !== false, set('getar'))),
       baris('Latar gradasi', saklar(!baca('latarPolos', false), v => { simpan('latarPolos', !v); document.body.classList.toggle('latar-polos', !v); })),
       ...[['tajwid', 'Warna tajwid'], ['arti', 'Terjemahan'], ['kata', 'Arti per kata'], ['gelap', 'Mode gelap']].map(([k, n]) => baris(n, saklar(atur[k], set(k))))),
     el('p', 'judul', 'Pilih qori'), kartuQori(() => { mulaiNanti(); location.hash = '#/playlist'; }),

@@ -6,7 +6,7 @@ const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const simpan = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { alert('Penyimpanan penuh.'); } };
 const cap = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
 const getar = style => { const h = cap()?.Haptics; h ? h.impact({ style }).catch(() => {}) : navigator.vibrate?.(style === 'HEAVY' ? [60, 40, 60] : 12); };
-document.addEventListener('click', e => { if (e.target.closest('button')) getar('LIGHT'); }, true);
+document.addEventListener('click', e => { if (baca('atur', {}).getar !== false && e.target.closest('button')) getar('LIGHT'); }, true);
 
 const baris = (no, judul, ket, aksi) => { const b = tombol('baris', null, aksi), t = el('span', null, judul); if (ket) t.append(el('small', null, ket)); b.append(el('span', null, no), t); return b; };
 const kepala = (judul, kembali) => app.replaceChildren(tombol('pil balik', '‹ Kembali', () => location.hash = kembali), el('h1', null, judul));

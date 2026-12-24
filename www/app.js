@@ -140,9 +140,27 @@ async function halamanSurah(no, keAyat) {
     baris.append(nomor, p, el('p', 'arti', arti));
     app.append(baris); pantau.observe(baris);
   });
+  pasangKhatam(no, s.jumlah);
   pasangIkuti(no, app);
   if (atur.kata) perKata(no, app);
   keAyat ? document.getElementById(`a${keAyat}`)?.scrollIntoView() : app.scrollTo(0, 0);
+}
+
+// Mode per ayat: tombol "Selesai halaman" di akhir halaman yang sedang jadi giliran target khatam.
+function pasangKhatam(no, jumlah) {
+  app.querySelectorAll('.selesai-hal, .pantau').forEach(e => e.remove());
+  const info = hafalan.infoKhatam(), giliran = baca('khatam', null)?.selesai + 1;
+  if (!info) return;
+  app.querySelector('.kepala').after(el('p', 'pantau', info));
+  for (let a = 1; a <= jumlah; a++) {
+    const hal = posisi(meta.halaman, no, a);
+    const akhirHalaman = posisi(meta.halaman, a < jumlah ? no : no + 1, a < jumlah ? a + 1 : 1) !== hal || (no === 114 && a === jumlah);
+    if (hal !== giliran || !akhirHalaman) continue;
+    document.getElementById(`a${a}`).after(tombol('pil selesai-hal', `✓ Selesai halaman ${hal}`, () => {
+      hafalan.majuKhatam(hal, () => {});
+      pasangKhatam(no, jumlah);
+    }));
+  }
 }
 
 const bukaAtur = () => location.hash = '#/atur';

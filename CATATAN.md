@@ -1,3 +1,8 @@
+Versi 6.5
+- Getar tombol bisa dimatikan di Pengaturan.
+- Target khatam: jumlah hari bisa diisi sendiri dan diubah.
+- Mode per ayat: ada tombol "Selesai halaman" untuk menghitung target khatam.
+
 Versi 6.1
 - Tampilan iOS berkelompok di semua halaman.
 

@@ -143,17 +143,34 @@ export function majuKhatam(no, lanjut) {
   tirai.append(kotak); addEventListener('hashchange', tutup); document.body.append(tirai);
 }
 
+// Kotak isian jumlah hari + perkiraan yang ikut berubah saat diketik.
+function isiHari(awal, sisaHalaman, ubah) {
+  const l = el('label', 'hf-pilih', 'Jumlah hari'), i = el('input'), ket = el('p', 'hf-ket');
+  i.type = 'number'; i.inputMode = 'numeric'; i.min = 1; i.max = 3650; i.value = awal;
+  i.style.cssText = 'width:110px;padding:10px;border:0;border-radius:12px;background:var(--bg);color:var(--teks);font-size:16px';
+  l.append(i);
+  const nilai = () => { const n = Number(i.value); return Number.isInteger(n) && n >= 1 && n <= 3650 ? n : 0; };
+  const hitung = () => {
+    const n = nilai(), per = Math.ceil(sisaHalaman() / n), sampai = new Date(); sampai.setDate(sampai.getDate() + n - 1);
+    ket.textContent = n ? `± ${per} halaman/hari · ± ${Math.ceil(per / 5)} halaman tiap selesai sholat · selesai ${sampai.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Isi angka 1 sampai 3650';
+    ubah?.(n);
+  };
+  i.oninput = hitung;
+  return { isi: [l, ket], nilai, hitung, pasang: n => { i.value = n; hitung(); } };
+}
+
 export function khatam(app, meta) {
   kepala(app, 'Target Khatam', '#/beranda');
   const k = baca('khatam', null), ulangi = () => khatam(app, meta);
   if (!k) {
-    let hari = 30;
     const [lm, m] = pilih('Mulai dari halaman', angka(HAL), 1), pilihan = el('div', 'hf-petak');
+    const hari = isiHari(30, () => HAL - m.value + 1, n => { for (const x of pilihan.children) x.classList.toggle('aktif', Number(x.dataset.n) === n); });
     for (const n of [15, 30, 60, 90, 180, 365]) {
-      const b = tb(n === hari ? 'aktif' : '', null, () => { hari = n; for (const x of pilihan.children) x.classList.toggle('aktif', x === b); });
+      const b = tb('', null, () => hari.pasang(n)); b.dataset.n = n;
       b.append(el('b', null, `${n} hari`), el('small', null, `± ${Math.ceil(HAL / n)} halaman/hari`)); pilihan.append(b);
     }
-    return app.append(cincin(0), el('h2', 'hf-judul', 'Selesai dalam'), pilihan, kartu(lm, tb('hf-utama', 'Buat target', () => { simpan('khatam', { akhir: tgl(hari - 1), selesai: +m.value - 1, log: {} }); ulangi(); })));
+    m.onchange = hari.hitung; hari.hitung();
+    return app.append(cincin(0), el('h2', 'hf-judul', 'Selesai dalam'), pilihan, kartu(...hari.isi, lm, tb('hf-utama', 'Buat target', () => { const n = hari.nilai(); if (!n) return; simpan('khatam', { akhir: tgl(n - 1), selesai: +m.value - 1, log: {} }); ulangi(); })));
   }
   const hariIni = k.log[tgl()] ?? 0, awal = k.selesai - hariIni;
   const sisaHari = Math.max(Math.round((new Date(k.akhir) - new Date(tgl())) / 864e5) + 1, 1);
@@ -170,6 +187,12 @@ export function khatam(app, meta) {
       tb('hf-utama', `Baca halaman ${hal}`, () => location.hash = `#/m/${hal}`),
       tb('hf-kedua', 'Tandai 1 halaman selesai', () => catat(1)),
       ...(kurang > 1 ? [tb('hf-kedua', `Tandai ${kurang} halaman selesai`, () => catat(kurang))] : [])));
+  }
+  if (k.selesai < HAL) {
+    // dihitung dari awal hari ini, sama seperti jatah harian
+    const hari = isiHari(sisaHari, () => HAL - awal);
+    hari.hitung();
+    app.append(el('h2', 'hf-judul', 'Ubah target'), kartu(...hari.isi, tb('hf-kedua', 'Simpan target baru', () => { const n = hari.nilai(); if (!n) return; k.akhir = tgl(n - 1); delete k.izin; simpan('khatam', k); ulangi(); })));
   }
   const juz = el('div', 'hf-juz');
   for (let n = 1; n <= 30; n++) juz.append(el('span', k.selesai >= (n === 30 ? HAL : n * 20 + 1) ? 'isi' : '', n));

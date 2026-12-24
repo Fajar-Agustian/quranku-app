@@ -31,3 +31,5 @@ body.gelap #app .hkunci .bundar{box-shadow:inset 0 0 0 1px #ffffff24,0 8px 22px 
 /* Tab utama langsung tampil, tanpa animasi masuk yang menunda */
 #app:is([data-hal=beranda],[data-hal=quran],[data-hal=hadits],[data-hal=sholat],[data-hal=profil])>*{animation:none!important}
 #app .msub,body.gelap #app .msub{background:none}
+
+#app .selesai-hal{display:block;margin:12px auto;padding:12px 22px;background:var(--aksen);color:#fff;font-weight:700}
