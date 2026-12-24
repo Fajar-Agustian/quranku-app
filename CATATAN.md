@@ -1,3 +1,9 @@
+Versi 5.6
+- Widget Streak bergerak: api berkedip, bercahaya, dan memercik.
+
+Versi 5.5
+- Widget bergaya daftar chat, sampul playlist bisa dipotong/diatur, surah tersimpan diberi ikon offline.
+
 Versi 5.4
 - Widget layar utama: Jadwal Sholat, Streak, Lanjutkan Baca, Ringkasan. Ukuran bisa diubah, warna mengikuti tema.
 

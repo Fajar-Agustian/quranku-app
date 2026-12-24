@@ -89,3 +89,8 @@ body.tanpa-ghunnah .ghunnah,body.tanpa-bighunnah .bighunnah,body.tanpa-bila .bil
 /* Area status bar & navigasi HP */
 body::before{content:"";position:fixed;inset:0 0 auto;height:var(--safe-area-inset-top,env(safe-area-inset-top,0px));background:var(--bg);z-index:4;pointer-events:none}
 html{scroll-padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
+
+/* Penanda surah tersimpan offline */
+.tanda-offline{display:none}
+.lagu.offline .tanda-offline{display:inline-block;vertical-align:-3px;margin-right:6px;color:var(--aksen,#1fa855)}
+.tanda-offline svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

@@ -1,5 +1,5 @@
 import { daftar as daftarSuara } from './suara.js';
-import { alamat, tersimpan, tutupPemain, latar, namaBerkas } from './v2.js';
+import { adaBerkas, alamat, tersimpan, tutupPemain, latar, namaBerkas } from './v2.js';
 const app = document.getElementById('app'), audio = new Audio();
 daftarSuara(audio);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -21,6 +21,7 @@ export function kartuQori(dengar) {
   return rak;
 }
 const DURASI = '1:03 125:51 78:38 79:51 62:51 72:20 82:56 30:35 60:35 45:00 46:22 42:07 20:27 20:29 16:05 42:20 33:19 33:26 21:24 27:17 26:20 29:35 24:56 30:43 18:31 30:43 26:14 31:53 21:21 19:34 12:04 8:53 29:13 19:05 17:47 17:49 24:20 17:52 27:20 26:18 19:23 19:39 20:38 9:47 10:07 16:07 12:27 12:11 8:31 9:22 9:13 8:15 7:51 8:13 11:28 12:06 13:39 10:15 10:36 7:41 5:02 3:43 4:27 5:34 6:10 6:08 7:38 7:45 6:55 5:27 4:50 5:44 4:13 5:33 3:41 5:24 4:55 4:54 4:25 3:49 2:47 2:26 5:19 2:49 3:27 1:49 1:57 2:23 3:42 2:09 1:33 2:01 1:14 0:52 1:14 1:44 0:54 2:15 1:09 1:19 1:12 1:12 0:36 1:07 0:58 0:52 1:07 0:33 1:03 0:44 0:51 0:31 0:42 1:00'.split(' ');
+import { potong } from './potong.js';
 import * as pulau from './pulau.js';
 const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const simpan = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -103,7 +104,12 @@ export function halaman(meta) {
   };
   const pantau = async () => {
     const st = await latar()?.status().catch(() => null); if (!st || !status.isConnected) return;
-    const n = semua.filter(s => st.selesai[nama(s.no)]).length, jalan = semua.some(s => st.aktif[nama(s.no)] != null);
+    let n = 0;
+    for (const r of baris) {
+      const no = +r.dataset.no, ada = !!st.selesai[nama(no)] || (mutu() === '128' && await adaBerkas(no));
+      r.classList.toggle('offline', ada); if (ada) n++;
+    }
+    const jalan = semua.some(s => st.aktif[nama(s.no)] != null);
     status.textContent = n || jalan ? `${n}/114 tersimpan${jalan ? ', mengunduh…' : ''}` : '';
     if (jalan) setTimeout(pantau, 2000);
   };
@@ -116,9 +122,8 @@ export function halaman(meta) {
   const bagi = teks => navigator.share ? navigator.share({ text: teks }).catch(() => {}) : navigator.clipboard?.writeText(teks).then(() => status.textContent = 'Teks disalin');
   const file = el('input'); file.type = 'file'; file.accept = 'image/*';
   file.onchange = async () => {
-    const g = await createImageBitmap(file.files[0]), c = el('canvas'), u = Math.min(g.width, g.height); c.width = c.height = 600;
-    c.getContext('2d').drawImage(g, (g.width - u) / 2, (g.height - u) / 2, u, u, 0, 0, 600, 600);
-    set('cover', c.toDataURL('image/jpeg', .8)); halaman(meta);
+    try { const hasil = await potong(file.files[0], 600, 600, false); file.value = ''; if (hasil) { set('cover', hasil); halaman(meta); } }
+    catch { alert('Gambar tidak bisa dipakai.'); }
   };
   const menuAlbum = () => buka(
     butir('unduh', 'Unduh seluruh surah', tutup(() => unduhDaftar(semua))),
@@ -135,11 +140,13 @@ export function halaman(meta) {
   const menuSurah = s => {
     const atas = el('div', 'dua'); atas.append(butir('sisip', 'Putar berikutnya', tutup(() => sisip(s))), butir('akhir', 'Tambah di akhir', tutup(() => sisip(s, true))));
     buka(el('b', null, s.nama), atas, butir('unduh', 'Unduh', tutup(() => unduhDaftar([s]))), butir('bagi', 'Bagikan', tutup(() => bagi(`Surah ${s.nama}, ${namaQori()} di Quranku`))),
-      butir('hapus', 'Hapus unduhan', tutup(async () => { await latar()?.hapus({ nama: nama(s.no) }); status.textContent = `Unduhan ${s.nama} dihapus`; }), 'merah'));
+      butir('hapus', 'Hapus unduhan', tutup(async () => { await latar()?.hapus({ nama: nama(s.no) }); status.textContent = `Unduhan ${s.nama} dihapus`; await pantau(); }), 'merah'));
   };
   const baris = semua.map(s => {
     const r = el('div', 'lagu'), b = tombol('', null, () => { susun(s); main(s); }), t = el('span', null, `${String(s.no).padStart(3, '0')}  ${s.nama}`);
-    t.append(el('small', null, `${namaQori()}${qori() === '05' ? ` • ${DURASI[s.no - 1]}` : ''}`)); b.append(gambar('kecil'), t);
+    t.append(el('small', null, `${namaQori()}${qori() === '05' ? ` • ${DURASI[s.no - 1]}` : ''}`)); const tanda = el('span', 'tanda-offline'); tanda.title = 'Tersimpan, bisa diputar offline';
+    tanda.innerHTML = '<svg viewBox="0 0 24 24" role="img" aria-label="Tersimpan offline"><path d="M7 18h10a4 4 0 0 0 1-7.9A6 6 0 0 0 8 8a5 5 0 0 0-1 10zM4 4l16 16"/></svg>';
+    t.lastChild.prepend(tanda); b.append(gambar('kecil'), t);
     r.append(b, tik('titik', `Menu ${s.nama}`, () => menuSurah(s), 'titik')); r.dataset.no = s.no; r.dataset.cari = `${s.no} ${s.nama} ${s.arti}`.toLowerCase(); return r;
   });
   const cari = el('input', 'cari'); cari.type = 'search'; cari.placeholder = 'Cari surah'; cari.hidden = true;

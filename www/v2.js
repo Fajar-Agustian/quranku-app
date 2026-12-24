@@ -74,6 +74,9 @@ export async function alamat(no) {
 }
 export const namaBerkas = no => `${qori()}-${no}.mp3`;
 export const latar = () => asli() ? cap().Plugins.Unduh : null;
+export async function adaBerkas(no) {
+  try { await cap().Plugins.Filesystem.stat(berkas(no)); return true; } catch { return false; }
+}
 export async function tersimpan(no) {
   if (!asli()) return null;
   const luar = (await latar()?.status().catch(() => null))?.selesai[namaBerkas(no)];
