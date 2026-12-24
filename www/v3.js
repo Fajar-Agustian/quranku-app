@@ -35,7 +35,7 @@ const opsi = (daftar, nilai, ubah) => { const s = el('select'); for (const [v, t
 const baris = (nama, isi) => { const l = el('label', 'set', nama); l.append(isi); return l; };
 
 const hari = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-export function catatBaca() { const h = baca('hari', []); if (!h.includes(hari())) { if (simpan('hari', [...h.slice(-11000), hari()])) rayakan(); } }
+export function catatBaca(tanpaPerayaan) { const h = baca('hari', []); if (!h.includes(hari())) { if (simpan('hari', [...h.slice(-11000), hari()])) if (!tanpaPerayaan) rayakan(); } }
 export function streak() {
   const h = new Set(baca('hari', [])), d = new Date(); let n = 0;
   if (!h.has(hari(d))) d.setDate(d.getDate() - 1);
@@ -89,7 +89,7 @@ const INGAT = [
 window.Capacitor?.Plugins?.LocalNotifications?.addListener('localNotificationActionPerformed', e => { const ke = e.notification.extra?.ke; if (ke) location.hash = ke; });
 export function pengaturan({ atur, terapkan, }) {
   const set = k => v => { atur[k] = v; terapkan(); };
-  const geser = isian('range', atur.skala, v => set('skala')(Number(v))); geser.min = .8; geser.max = 1.6; geser.step = .1; geser.value = atur.skala;
+  const geser = isian('range', atur.skala, v => set('skala')(Number(v))); geser.min = .8; geser.max = 2.4; geser.step = .1; geser.value = atur.skala;
   const p = baca('ingat', {}), ubah = k => async v => { p[k] = v; simpan('ingat', p); status.textContent = await jadwalkan(true); };
   const status = el('p', 'sub');
   const grup = (judul, ...isi) => { const g = el('section', 'grup'); g.append(...isi); return [el('p', 'judul', judul), g]; };
@@ -107,6 +107,7 @@ export function pengaturan({ atur, terapkan, }) {
         const isi = el('span', 'ingat'); isi.append(jam, s); const d = el('div', 'set', nama); d.append(isi); jam.setAttribute('aria-label', `Jam ${nama}`); s.setAttribute('aria-label', nama); return d;
       })),
     status,
+    ...grup('Aksesibilitas', baris('Sahabat Istimewa', tombol('pil', 'Buka', () => location.hash = '#/istimewa'))),
     ...grup('Ibadah', baris('Panduan tajwid', tombol('pil', 'Buka', () => location.hash = '#/tajwid')), baris('Kunci aplikasi saat waktu sholat', tombol('pil', 'Atur', () => location.hash = '#/kunci'))),
     ...grup('Warna tampilan', kotakWarna()),
     ...grup('Pembaruan',
@@ -165,13 +166,15 @@ export function beranda({ meta }) {
   const [ns, ws] = cari(kini) ?? cari(new Date(Date.now() + 864e5));
   const sholat = tombol('utama', null, () => location.hash = '#/sholat');
   sholat.append(el('small', null, `Sholat berikutnya · ${l.nama ?? 'Jakarta'}`), el('b', null, `${ns} ${ws.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`));
-  app.replaceChildren(atas, sholat);
+  const istimewa = tombol('ist-masuk', null, () => location.hash = '#/istimewa');
+  istimewa.append(el('b', null, 'Sahabat Istimewa'), el('small', null, 'Mode dengar, lihat, buta warna, dan penenang hati'));
+  app.replaceChildren(atas, istimewa, sholat);
   if (meta.surah[a?.[0] - 1]) {
     const b = tombol('lanjutb', null, () => location.hash = `#/${a[0]}/${a[1]}`), t = el('span', null, meta.surah[a[0] - 1].nama);
     t.append(el('small', null, `Lanjutkan dari ayat ${a[1]}`)); b.append(t, el('i', null, '▶')); app.append(b);
   }
   const menu = el('div', 'pintas');
-  for (const [n, t, d] of [['Dzikir', '#/dzikir', 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v8M8 12h8'], ['Doa', '#/doa', 'M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 20z'], ['Kajian', '#/kajian', 'M3 6h18v13H3zM10 9.500l5 3-5 3z'], ['Murottal', '#/playlist', 'M9 18V6l10-2v12M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0zM19 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0z']]) {
+  for (const [n, t, d] of [['Dzikir', '#/dzikir', 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v8M8 12h8'], ['Doa', '#/doa', 'M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 20z'], ['Murottal', '#/playlist', 'M9 18V6l10-2v12M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0zM19 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0z']]) {
     const b = tombol('', null, () => location.hash = t); b.append(garis(d), el('span', null, n)); menu.append(b);
   }
   const h = el('div', 'hadits ringkas', 'Memuat…');

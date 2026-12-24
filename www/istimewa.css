@@ -1,0 +1,64 @@
+/* Sahabat Istimewa */
+.ist-salam{margin:4px 16px 8px;color:var(--redup);line-height:1.5}
+.ist-pintu,.ist-masuk{display:grid;gap:4px;width:calc(100% - 32px);margin:10px 16px;padding:18px;border-radius:20px;background:var(--chip,var(--hijau));color:var(--hijautua);text-align:left;font-weight:700;font-size:18px}
+.ist-pintu small,.ist-masuk small{font-weight:500;font-size:14px;line-height:1.4}
+.ist-catatan{margin:10px 16px;color:var(--redup);font-size:14px;line-height:1.5}
+.ist-catatan:empty{display:none}
+.ist-tautan{display:block;padding:14px 16px;color:var(--hijautua);font-weight:700}
+.ist-posisi{margin:8px 16px;text-align:center;font-size:22px;font-weight:800}
+.ist-arti{margin:10px 16px;font-size:calc(20px*var(--skala));line-height:1.55;color:var(--teks)}
+.ist-utama{display:block;width:calc(100% - 32px);margin:10px 16px;min-height:130px;border-radius:28px;background:var(--aksen,#17602f);color:#fff;font-size:30px;font-weight:800}
+.ist-dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 16px}
+.ist-tombol{min-height:92px;border-radius:22px;background:var(--kartu);color:var(--teks);font-size:19px;font-weight:800;padding:8px}
+.ist-tombol:disabled{opacity:.35}
+.ist-kecil{min-height:56px;border-radius:18px;border:2px solid var(--garis);color:var(--teks);font-weight:700;padding:8px}
+.ist-kecil.lebar{display:block;width:calc(100% - 32px);margin:10px 16px}
+#app .ist-ayat{margin:12px 16px;font-size:calc(40px*var(--skala));line-height:2.3;text-align:center}
+.ist-ayat .kata{border-radius:10px}
+.ist-ayat .kata.nyala{background:var(--chip,var(--hijau));box-shadow:0 0 0 3px var(--hijautua)}
+.ist-kartu{margin:12px 16px;padding:14px 0;border:1.5px solid var(--garis);border-radius:22px}
+.ist-kartu>b{display:block;padding:0 16px;color:var(--hijautua)}
+.ist-kartu .arab{margin:0 16px}
+.ist-tasbih{display:grid;place-content:center;width:min(82vw,360px);aspect-ratio:1;margin:16px auto;border-radius:50%;background:var(--chip,var(--hijau));color:var(--hijautua);text-align:center}
+.ist-tasbih b{font-size:96px;line-height:1.1}
+.ist-legenda{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px}
+.ist-legenda>span{display:flex;align-items:center;gap:8px;padding:6px 12px 10px;border:1px solid var(--garis);border-radius:14px}
+.ist-legenda>span>span{font:28px/1.8 LPMQ,"Noto Naskh Arabic",serif}
+.ist-kilat{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:#000;color:#fff;animation:kilat 1.2s steps(1) 8}
+.ist-kilat b{font-size:28px}.ist-kilat strong{font-size:56px}
+.ist-kilat button{margin-top:24px;padding:20px 56px;border-radius:99px;background:#fff;color:#000;border:3px solid #000;font-size:22px;font-weight:800}
+/* Kedip pelan (di bawah 1 kali per detik) agar aman bagi mata */
+@keyframes kilat{50%{background:#fff;color:#000}}
+
+/* Buta warna: tiap hukum punya bentuk garis sendiri, jadi tidak perlu membedakan warna. */
+body:is(.bw-aman,.bw-garis) :is(.arab,.ist-legenda) :is(.ghunnah,.bighunnah,.bila,.mimi,.iqlab,.ikhfa,.syafawi,.qalqalah){text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:.5em;text-decoration-skip-ink:none}
+body:is(.bw-aman,.bw-garis) .ghunnah{text-decoration-style:solid}
+body:is(.bw-aman,.bw-garis) .bighunnah{text-decoration-style:double}
+body:is(.bw-aman,.bw-garis) .bila{text-decoration-style:dotted}
+body:is(.bw-aman,.bw-garis) .iqlab{text-decoration-style:dashed}
+body:is(.bw-aman,.bw-garis) .ikhfa{text-decoration-style:wavy}
+body:is(.bw-aman,.bw-garis) .arab .mimi,body:is(.bw-aman,.bw-garis) .ist-legenda .mimi{text-decoration-line:underline overline}
+body:is(.bw-aman,.bw-garis) .arab .syafawi,body:is(.bw-aman,.bw-garis) .ist-legenda .syafawi{text-decoration-line:underline overline;text-decoration-style:wavy}
+body:is(.bw-aman,.bw-garis) .arab .qalqalah,body:is(.bw-aman,.bw-garis) .ist-legenda .qalqalah{text-decoration-thickness:6px}
+/* Warna Okabe-Ito: tetap berbeda bagi sebagian besar jenis buta warna */
+body.bw-aman .ghunnah{color:#d55e00}body.bw-aman .bighunnah{color:#0072b2}body.bw-aman .iqlab{color:#0072b2}body.bw-aman .ikhfa{color:#d55e00}
+body.bw-aman .qalqalah{color:#009e73}body.bw-aman .mimi{color:#009e73}body.bw-aman .syafawi{color:#a8557f}body.bw-aman .bila{color:#767676}
+body.bw-aman.gelap .ghunnah,body.bw-aman.gelap .ikhfa{color:#e69f00}body.bw-aman.gelap .bighunnah,body.bw-aman.gelap .iqlab{color:#56b4e9}
+body.bw-garis :is(.arab,.ist-legenda) :is(.ghunnah,.bighunnah,.bila,.mimi,.iqlab,.ikhfa,.syafawi,.qalqalah){color:inherit!important}
+/* Tanda tajwid yang dimatikan tidak diberi garis */
+body.polos .arab span,body.tanpa-ghunnah .arab .ghunnah,body.tanpa-bighunnah .arab .bighunnah,body.tanpa-bila .arab .bila,body.tanpa-mimi .arab .mimi,body.tanpa-iqlab .arab .iqlab,body.tanpa-ikhfa .arab .ikhfa,body.tanpa-syafawi .arab .syafawi,body.tanpa-qalqalah .arab .qalqalah{text-decoration-line:none!important}
+
+/* Kontras tinggi */
+body.kontras{--bg:#fff;--teks:#000;--redup:#222;--garis:#000;--arti:#000;--arab:#000;--kartu:#eee}
+body.kontras.gelap{--bg:#000;--teks:#fff;--redup:#eee;--garis:#fff;--arti:#fff;--arab:#fff;--kartu:#1c1c1c}
+body.kontras button:not(.saklar){outline:1.5px solid var(--garis);outline-offset:-1.5px}
+body.kontras .ikon{border-radius:14px}
+
+/* Tombol besar */
+body.tombol-besar :is(.ikon,.kembali){width:56px;height:56px}
+body.tombol-besar :is(.ikon,.kembali) svg{width:30px;height:30px}
+body.tombol-besar .bar{flex-wrap:wrap}
+body.tombol-besar .no{width:32px;height:32px;margin-left:3px;font-size:13px}
+body.tombol-besar #app :is(.chips button,.pil,.ikutib){min-height:52px;height:auto;font-size:17px}
+body.tombol-besar .set{min-height:64px}
+body.tombol-besar #tab button{padding:12px 0;font-size:13px}

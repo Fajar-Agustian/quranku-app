@@ -23,3 +23,8 @@
 
 ## Berikutnya
 - Notifikasi adzan, putar per ayat, pencarian hadits, daftar penanda, APK rilis bertanda tangan
+
+
+## Sahabat Istimewa (aksesibilitas)
+- `www/istimewa.js`, `www/istimewa.css`, `www/bicara.js`, `android-plugin/BicaraPlugin.java`
+- Perlu diuji bersama pengguna tunanetra (TalkBack), tuli, dan buta warna.

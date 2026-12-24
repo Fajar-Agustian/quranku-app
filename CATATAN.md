@@ -1,5 +1,5 @@
 Versi 5.8
-- Halaman Kajian: channel pilihan, pencarian, khutbah Jumat, Shorts, favorit.
+- Baru: Sahabat Istimewa (di Beranda). Mode Dengar, Mode Lihat & Rasakan, tanda tajwid untuk buta warna, Penenang Hati, tombol besar, kontras tinggi, tasbih besar.
 
 Versi 5.7
 - Sambutan diperbarui: fitur terbaru dan pilihan warna.

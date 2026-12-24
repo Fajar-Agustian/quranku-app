@@ -6,13 +6,13 @@ import { perKata } from './perkata.js';
 import { tajwid } from './tajwid.js';
 import * as v2 from './v2.js';
 import { pasangIkuti } from './ikuti.js';
-import * as kajian from './kajian.js';
 import { sambut } from './sambutan.js';
 import * as v3 from './v3.js';
 import * as v4 from './v4.js';
 import { halamanStreak } from './api.js';
 import { halamanHadits } from './hadits.js';
 import * as daftarPutar from './playlist.js';
+import { istimewa, akses, terapkanAkses } from './istimewa.js';
 const app = document.getElementById('app'), lembar = document.getElementById('lembar');
 const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const simpan = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -131,6 +131,8 @@ async function halamanSurah(no, keAyat) {
       tandai.has(kunci) ? tandai.delete(kunci) : tandai.add(kunci);
       nomor.classList.toggle('tandai'); simpan('tandai', [...tandai]);
     });
+    const labelNomor = () => { nomor.ariaLabel = `Ayat ${a}. ${tandai.has(kunci) ? 'Sudah ditandai' : 'Ketuk untuk menandai'}`; };
+    labelNomor(); nomor.addEventListener('click', labelNomor);
     const p = el('p', 'arab'); p.lang = 'ar';
     for (const bagian of tajwid(arab)) p.append(el('span', bagian.k, bagian.t));
     p.append(' ', el('span', 'akhir', angkaArab(a)));
@@ -163,8 +165,8 @@ async function rute() {
     else if (bagian === 'tajwid') halamanPanduan(muat);
     else if (bagian === 'kunci') await halamanKunci();
     else if (bagian === 'atur') v3.pengaturan(ctx);
+    else if (bagian === 'istimewa') await istimewa(ctx);
     else if (bagian === 'beranda') v3.beranda(ctx);
-    else if (bagian === 'kajian') await kajian.halaman();
     else if (bagian === 'streak') halamanStreak();
     else if (bagian === 'dzikir') ibadah.dzikir(location.hash.split('/')[2]);
     else if (bagian === 'doa') await ibadah.doa(Number.isNaN(ayat) ? null : ayat);
@@ -182,6 +184,7 @@ async function rute() {
 window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
   if (!lembar.hidden) lembar.hidden = true;
   else if (['#/atur', '#/kunci', '#/tajwid'].includes(location.hash)) history.back();
+  else if (/^#\/istimewa\/(lihat|dengar)/.test(location.hash)) location.hash = '#/istimewa';
   else if (location.hash.split('/').length > 2) location.hash = location.hash.split('/').slice(0, -1).join('/');
   else if (location.hash.length > 2) location.hash = '#/';
   else window.Capacitor.Plugins.App.exitApp();
@@ -189,7 +192,11 @@ window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
 addEventListener('hashchange', () => {
   rute();
 });
-terapkanTajwid(); terapkan(); if (!location.hash) history.replaceState(null, '', '#/beranda'); rute().then(() => sambut()); v3.jadwalkan(false);
+document.addEventListener('ist-skala', e => { atur.skala = e.detail; terapkan(); });
+terapkanTajwid(); terapkanAkses(); terapkan();
+const langsung = akses().langsung && ['', '#/', '#/beranda'].includes(location.hash);
+if (langsung) history.replaceState(null, '', '#/istimewa/dengar'); else if (!location.hash) history.replaceState(null, '', '#/beranda');
+rute().then(() => langsung || sambut()); v3.jadwalkan(false);
 const segar = () => { if (!document.hidden) sinkron().then(cekKunci).catch(() => {}); };
 segar(); addEventListener('visibilitychange', segar); setInterval(() => cekKunci().catch(() => {}), 30000);
 if (localStorage.getItem('beritahu') !== 'false') cekVersi(true);

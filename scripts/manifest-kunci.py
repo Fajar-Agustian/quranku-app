@@ -28,3 +28,8 @@ if 'Widget$Sholat' not in s:
 <receiver android:name=".Widget$Baca" android:exported="false" android:label="Lanjutkan Baca"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_baca"/></receiver>
 <receiver android:name=".Widget$Ringkas" android:exported="false" android:label="Ringkasan Quranku"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ringkas"/></receiver>
 </application>'''))
+
+# Izin melihat mesin suara (Android 11+), untuk Mode Dengar
+s = open(p).read()
+if 'TTS_SERVICE' not in s:
+    open(p, 'w').write(s.replace('</manifest>', '<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries></manifest>'))
