@@ -4,11 +4,9 @@ body.gelap{--bg:#000;--kartu:#1c1c1e;--teks:#f5f5f7;--redup:#98989f;--garis:#303
 #app h1{letter-spacing:-1px}
 
 /* Kartu */
-#app section.grup,#app .hf-kartu,#app .ist-kartu,#app article.kartu,#app button.kartu,#app .hkitab,#app div:has(>.baris),#app div:has(>.lagu),#app .angka,#app button.pstreak,#app button.patur,#app button.apikartu,#app .hadits,#app button.lanjutb,#app .kc-panel{box-shadow:var(--bayang)}
 #app section.grup,#app .hf-kartu,#app .ist-kartu,#app article.kartu,#app button.kartu,#app .angka,#app button.pstreak,#app button.patur,#app button.apikartu,#app .hadits,#app button.lanjutb{margin:10px 16px;background-color:var(--kartu);border:0;border-radius:24px}
 #app button.kartu,#app button.pstreak,#app button.patur,#app button.apikartu,#app button.lanjutb{width:calc(100% - 32px)}
 #app section.grup{overflow:hidden}
-#app section.grup .kc-panel{margin:0;box-shadow:none}
 
 /* Daftar berkelompok */
 #app div:has(>.baris:not(.lanjut)),#app div:has(>.lagu),#app .hkitab{margin:8px 16px;background:var(--kartu);border-radius:24px;overflow:hidden}
@@ -27,7 +25,7 @@ body.gelap{--bg:#000;--kartu:#1c1c1e;--teks:#f5f5f7;--redup:#98989f;--garis:#303
 
 /* Tombol kembali bulat */
 #app .pil.balik,#app .hf-balik,#app .kembali-teks,#app .kembali{width:44px;height:44px;min-height:44px;margin:8px 16px 0;padding:0;border-radius:50%;background:var(--kartu);color:var(--teks);box-shadow:var(--bayang);font-size:0;display:grid;place-items:center}
-#app .pil.balik::before,#app .hf-balik::before,#app .kembali-teks::before,#app .kembali::before{content:"‹";font:600 30px/1 system-ui,sans-serif;translate:-1px -2px}
+#app .pil.balik::before,#app .hf-balik::before,#app .kembali-teks::before,#app .kembali:not(:has(svg))::before{content:"‹";font:600 30px/1 system-ui,sans-serif;translate:-1px -2px}
 
 /* Beranda */
 #app button.utama,#app div.hero.utama{margin:10px 16px;width:calc(100% - 32px);border-radius:28px;box-shadow:0 10px 26px color-mix(in srgb,var(--aksen) 28%,transparent)}
@@ -52,10 +50,21 @@ body.gelap{--bg:#000;--kartu:#1c1c1e;--teks:#f5f5f7;--redup:#98989f;--garis:#303
 #tab{left:14px;right:14px;padding:6px;border:0;background:color-mix(in srgb,var(--kartu) 88%,transparent);box-shadow:0 10px 34px rgba(20,20,50,.16)}
 #tab button{color:var(--teks)}
 #tab button.aktif{background:var(--bg);color:var(--hijautua)}
-#tab .lensa{background:var(--bg)!important;box-shadow:none!important}
+#tab:not(.tekan) .lensa{background:var(--bg)!important;box-shadow:none!important}
 body.gelap #tab button.aktif{background:#2c2c2e}
+body #tab.tekan button.aktif{background:none}
 /* Rapikan */
 #app .putar:has(>.lagu){margin:0;background:none;border-radius:0;box-shadow:none}
 #app header.sapa h1{padding-left:0}
 #app[data-hal=sholat] p.sub{margin:0 16px;font-size:15px}
 #app .ceklis>:not(header):not(.aksi){border:0;border-bottom:1px solid var(--garis);border-radius:0;box-shadow:none;margin-block:0}
+
+/* Dzikir: tanpa segitiga di samping tanda + */
+#app .tambah>summary{list-style:none}#app .tambah>summary::-webkit-details-marker{display:none}
+/* Legenda tajwid: garis tetap di dalam kotak */
+#app .ist-legenda{display:grid;grid-template-columns:1fr 1fr}
+#app .ist-legenda>span{padding:8px 10px;min-width:0}
+#app .ist-legenda>span>span{flex:none;line-height:1.4;padding:6px 0 10px;text-underline-offset:.2em}
+/* Kartu nama surah: nama di tengah */
+#app .kepala{height:48px;display:flex;align-items:center;justify-content:center}
+#app .kepala small{top:50%;translate:0 -50%}

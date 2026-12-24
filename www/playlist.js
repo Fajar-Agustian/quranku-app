@@ -167,7 +167,7 @@ export function halaman(meta) {
   geser.oninput = () => { if (audio.duration) audio.currentTime = geser.value / 1000 * audio.duration; };
   const mini = el('div', 'mini'); mini.append(gambar('kecil'), teks, bMain, tik('maju', 'Berikutnya', () => lompat(1)), geser);
   const hal = el('div', 'putar');
-  hal.append(atas, cari, gambar('cover'), el('h1', null, a.nama || 'Al-Qur’an'), el('p', 'oleh', `114 surah • ${namaQori()}`), aksi, chips, urutan, status, ...baris, mini, tirai);
+  hal.append(gambar('latar'), atas, cari, gambar('cover'), el('h1', null, a.nama || 'Al-Qur’an'), el('p', 'oleh', `114 surah • ${namaQori()}`), aksi, chips, urutan, status, ...baris, mini, tirai);
   app.replaceChildren(hal); app.scrollTo(0, 0);
   gambarUlang = () => {
     mini.hidden = !kini; judul.textContent = kini?.nama ?? '';

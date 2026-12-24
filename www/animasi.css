@@ -1,18 +1,3 @@
-/* Kaca: hanya tombol, latar aplikasi tidak berubah */
-body.kc-ukur *{transition:none!important}
-body.kaca .kc{background-color:color-mix(in srgb,var(--kcw) var(--kaca-isi),transparent)!important;
- background-image:linear-gradient(165deg,rgba(255,255,255,var(--kaca-kilau)),rgba(255,255,255,0) 48%,rgba(255,255,255,calc(var(--kaca-kilau) * .5)))!important;
- -webkit-backdrop-filter:blur(var(--kaca-buram)) saturate(180%);backdrop-filter:blur(var(--kaca-buram)) saturate(180%);
- box-shadow:inset 0 0 0 var(--kaca-tepi) rgba(255,255,255,.6),inset 0 var(--kaca-dalam) var(--kaca-dalam) rgba(255,255,255,.45),inset 0 calc(var(--kaca-dalam) * -1) var(--kaca-dalam) rgba(0,0,0,.12),0 0 0 1px rgba(128,128,128,.2),0 6px 16px rgba(0,0,0,.13)!important}
-body.gelap.kaca .kc{box-shadow:inset 0 0 0 var(--kaca-tepi) rgba(255,255,255,.22),inset 0 var(--kaca-dalam) var(--kaca-dalam) rgba(255,255,255,.18),0 6px 16px rgba(0,0,0,.45)!important}
-body.kaca .kc-terang{color:var(--teks)!important}
-.kc-panel{display:grid;gap:14px;padding:14px}
-.kc-pilihan{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.kc-pilihan button{padding:10px 2px;border-radius:99px;border:1.5px solid var(--garis);font-weight:700;font-size:13px}
-.kc-pilihan button.aktif{background:var(--chip);border-color:var(--chip);color:var(--hijautua)}
-.kc-contoh{display:flex;justify-content:center;gap:12px;padding:20px;border-radius:16px;background:repeating-linear-gradient(115deg,var(--chip) 0 18px,var(--aksen) 18px 30px,var(--bg) 30px 44px)}
-.kc-geser{display:grid;gap:4px;font-weight:600;padding:4px 0}.kc-geser input{width:100%;accent-color:var(--aksen)}
-
 /* Animasi masuk, tiap halaman punya gayanya */
 @media (prefers-reduced-motion:no-preference){
 #app[data-hal]>*{animation:a-naik .5s cubic-bezier(.2,.8,.2,1) backwards}

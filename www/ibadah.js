@@ -43,7 +43,7 @@ export function dzikir(id) {
   latin.required = target.required = true; target.type = 'number'; target.min = 1; target.max = 10000;
   f.append(latin, ar, target, el('button', 'lanjutkan', 'Simpan dzikir'));
   f.onsubmit = e => { e.preventDefault(); if (!latin.value.trim()) return; sendiri.push({ id: `u${Date.now()}`, latin: latin.value.trim().slice(0, 80), ar: ar.value.trim().slice(0, 500), target: Math.min(Math.max(Math.trunc(target.value) || 1, 1), 10000) }); tulis(); dzikir(); };
-  app.append(lipat('＋ Buat dzikir sendiri', f));
+  app.append(Object.assign(lipat('＋ Buat dzikir sendiri', f), { className: 'tambah' }));
 }
 
 const LATAR = { polos: 'var(--bg)', malam: 'linear-gradient(#07150e,#17452c)', subuh: 'linear-gradient(#14233f,#3b706e 65%,#c98a6b)', daun: 'radial-gradient(circle at 80% 10%,#3f8f5c,#0f2e1d 65%)', senja: 'linear-gradient(#2b1f3d,#7a4256)' };

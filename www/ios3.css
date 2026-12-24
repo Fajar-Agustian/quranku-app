@@ -1,0 +1,14 @@
+/* Liquid glass: latar lembut, tombol dan toolbar kaca, kartu tanpa garis. Warna ikut pilihan pengguna. */
+body{background-image:radial-gradient(circle at 92% 4%,color-mix(in srgb,var(--aksen) 26%,transparent),transparent 36%),radial-gradient(circle at 100% 96%,color-mix(in srgb,var(--aksen) 16%,transparent),transparent 36%);background-attachment:fixed}
+#app{background:transparent}
+#app .kembali,#app .pil.balik,#app .hf-balik,#app .kembali-teks,#app button.bulatan,#app .patas button,#app .bar{background:color-mix(in srgb,var(--kartu) 70%,transparent);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 60%,transparent),0 8px 22px #0000001f}
+/* Halaman baca */
+#app .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;margin:6px 12px;padding:4px 8px;border-radius:99px}
+#app .bar .kembali{margin:0;box-shadow:none;background:none;backdrop-filter:none}
+#app .ayat{margin:8px 12px;padding:12px 14px;border:0;border-radius:22px;background:color-mix(in srgb,var(--kartu) 85%,transparent);box-shadow:0 4px 16px #0000000d}
+/* Murottal */
+#app .putar{background:transparent;position:relative;isolation:isolate}
+#app .putar>.latar{position:absolute;inset:0 0 auto;height:340px;z-index:-1;background:var(--chip) center/cover;color:transparent;filter:blur(30px) saturate(1.4);opacity:.55;-webkit-mask-image:linear-gradient(#000 55%,transparent)}
+#app .putar h1,#app .putar .oleh{text-align:center}
+body.gelap #app .kembali,body.gelap #app .pil.balik,body.gelap #app .hf-balik,body.gelap #app .kembali-teks,body.gelap #app button.bulatan,body.gelap #app .patas button,body.gelap #app .bar{box-shadow:inset 0 0 0 1px #ffffff24,0 8px 22px #0006}
+body.gelap #app .bar .kembali{box-shadow:none}
