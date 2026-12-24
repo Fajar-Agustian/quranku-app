@@ -34,7 +34,7 @@ body.gelap{--chip:#173d22;--garis:#2c2c2e}
 #app .hpindah{display:flex;justify-content:space-between;padding:16px}
 #app .hpindah .pil{background:var(--chip);color:var(--hijautua);border-radius:99px;padding:10px 18px;font-weight:700}
 #app .cek:disabled{opacity:.3}
-#app .pintas{grid-template-columns:repeat(4,1fr)}
+#app .pintas{grid-template-columns:repeat(3,1fr)}
 /* Api: menyala lewat warna dan pendar, tanpa hiasan */
 .api svg{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--nyala,transparent) 70%,transparent)) drop-shadow(0 0 16px color-mix(in srgb,var(--nyala,transparent) 40%,transparent))!important}
 #app>.megah{margin:12px auto 20px}

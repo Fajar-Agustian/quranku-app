@@ -1,3 +1,24 @@
+Versi 5.9
+- Baru: Hafalan (ulang ayat, teks disamarkan, jadwal murajaah) dan Target Khatam. Keduanya ada di Beranda.
+
+Versi 5.8
+- Baru: Sahabat Istimewa (di Beranda). Mode Dengar, Mode Lihat & Rasakan, tanda tajwid untuk buta warna, Penenang Hati, tombol besar, kontras tinggi, tasbih besar.
+
+Versi 5.7
+- Sambutan diperbarui: fitur terbaru dan pilihan warna.
+
+Versi 5.6
+- Widget Streak bergerak: api berkedip, bercahaya, dan memercik.
+
+Versi 5.5
+- Widget bergaya daftar chat, sampul playlist bisa dipotong/diatur, surah tersimpan diberi ikon offline.
+
+Versi 5.4
+- Widget layar utama: Jadwal Sholat, Streak, Lanjutkan Baca, Ringkasan. Ukuran bisa diubah, warna mengikuti tema.
+
+Versi 5.3
+- Status bar dan tombol navigasi HP tidak lagi menimpa tampilan aplikasi.
+
 Versi 5.2
 - Cadangan: lewat lembar Bagikan, salinan teks lebih pendek (tanpa foto), dan simpan ke Documents bila berbagi gagal.
 

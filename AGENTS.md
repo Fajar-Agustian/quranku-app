@@ -8,7 +8,7 @@ Acuan tampilan: `acuan/target.png`. Daftar fitur: `FITUR.md`.
 ## Larangan keras
 - Jangan mengetik, mengubah, melengkapi, atau "memperbaiki" teks ayat dan terjemahan. Semua berasal dari `npm run data`.
 - Jangan mengedit `www/data/` dengan tangan.
-- Jangan menambah server, login, iklan, atau pelacak. Pengecualian atas permintaan pemilik: "Belajar Bareng" memakai Supabase Realtime (kunci publik saja, tanpa tabel).
+- Jangan menambah server, login, iklan, atau pelacak.
 
 ## Cara kerja
 1. Baca skill yang sesuai di `.opencode/skills/`.

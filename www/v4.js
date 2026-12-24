@@ -13,7 +13,7 @@ const kepala = (judul, kembali) => app.replaceChildren(tombol('pil balik', '‹ 
 const arab = teks => { const p = el('p', 'arab tengah', teks); p.lang = 'ar'; return p; };
 
 // null = tipe apa pun diterima.
-const KUNCI = { atur: 'object', akses: 'object', tasbih: null, daftarBareng: 'array', tandai: 'array', akhir: 'array', hari: 'array', profil: 'object', ingat: 'object', lokasi: 'object', qori: 'string', dzikir: 'object', doaku: 'array', latarDoa: 'object', niat: 'object', ceklis: 'object', adzanMati: 'array', kunci: 'object', album: 'object', pulau: 'object', mutu: null, acak: null, ulang: null, jamTidur: null, sunnah: null, tajwidMati: null, tandaHadits: null, beritahu: null, kenalan: null, doa: null };
+const KUNCI = { hafalan: 'array', khatam: 'object', hfUlang: null, atur: 'object', akses: 'object', tasbih: null, tandai: 'array', akhir: 'array', hari: 'array', profil: 'object', ingat: 'object', lokasi: 'object', qori: 'string', dzikir: 'object', doaku: 'array', latarDoa: 'object', niat: 'object', ceklis: 'object', adzanMati: 'array', kunci: 'object', album: 'object', pulau: 'object', mutu: null, acak: null, ulang: null, jamTidur: null, sunnah: null, tajwidMati: null, tandaHadits: null, beritahu: null, kenalan: null, doa: null };
 const jenis = v => Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v;
 function cadangan(tanpaFoto) {
   const data = {}, mentah = {};

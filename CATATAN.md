@@ -1,8 +1,5 @@
-Versi 6.0
-- Dengar Bersama dirombak bergaya iOS: ruang aktif, obrolan umum dan obrolan ruang, panggilan suara di ruang tertutup.
-
 Versi 5.9
-- Baru: Belajar Bareng. Dengar playlist dan belajar ayat bersama teman lewat kode ruang.
+- Baru: Hafalan (ulang ayat, teks disamarkan, jadwal murajaah) dan Target Khatam. Keduanya ada di Beranda.
 
 Versi 5.8
 - Baru: Sahabat Istimewa (di Beranda). Mode Dengar, Mode Lihat & Rasakan, tanda tajwid untuk buta warna, Penenang Hati, tombol besar, kontras tinggi, tasbih besar.

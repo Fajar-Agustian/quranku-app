@@ -25,9 +25,6 @@
 - Notifikasi adzan, putar per ayat, pencarian hadits, daftar penanda, APK rilis bertanda tangan
 
 
-## Belajar Bareng
-- `www/bareng.js`, `www/panggilan.js`, `www/realtime.js`, `www/konfig-bareng.js`; panduan di BELAJAR-BARENG.md
-
 ## Sahabat Istimewa (aksesibilitas)
 - `www/istimewa.js`, `www/istimewa.css`, `www/bicara.js`, `android-plugin/BicaraPlugin.java`
 - Perlu diuji bersama pengguna tunanetra (TalkBack), tuli, dan buta warna.

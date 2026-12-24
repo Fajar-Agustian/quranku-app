@@ -9,11 +9,11 @@ import { pasangIkuti } from './ikuti.js';
 import { sambut } from './sambutan.js';
 import * as v3 from './v3.js';
 import * as v4 from './v4.js';
+import * as hafalan from './hafalan.js';
 import { halamanStreak } from './api.js';
 import { halamanHadits } from './hadits.js';
 import * as daftarPutar from './playlist.js';
 import { istimewa, akses, terapkanAkses } from './istimewa.js';
-import { bareng } from './bareng.js';
 const app = document.getElementById('app'), lembar = document.getElementById('lembar');
 const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const simpan = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -167,8 +167,9 @@ async function rute() {
     else if (bagian === 'kunci') await halamanKunci();
     else if (bagian === 'atur') v3.pengaturan(ctx);
     else if (bagian === 'istimewa') await istimewa(ctx);
-    else if (bagian === 'bareng') await bareng(ctx);
-    else if (bagian === 'beranda') v3.beranda(ctx);
+    else if (bagian === 'beranda') { v3.beranda(ctx); hafalan.kartuBeranda(app); }
+    else if (bagian === 'hafalan') hafalan.halaman(app, meta, muat);
+    else if (bagian === 'khatam') hafalan.khatam(app, meta);
     else if (bagian === 'streak') halamanStreak();
     else if (bagian === 'dzikir') ibadah.dzikir(location.hash.split('/')[2]);
     else if (bagian === 'doa') await ibadah.doa(Number.isNaN(ayat) ? null : ayat);
