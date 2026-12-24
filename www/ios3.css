@@ -12,3 +12,11 @@ body{background-image:radial-gradient(circle at 92% 4%,color-mix(in srgb,var(--a
 #app .putar h1,#app .putar .oleh{text-align:center}
 body.gelap #app .kembali,body.gelap #app .pil.balik,body.gelap #app .hf-balik,body.gelap #app .kembali-teks,body.gelap #app button.bulatan,body.gelap #app .patas button,body.gelap #app .bar{box-shadow:inset 0 0 0 1px #ffffff24,0 8px 22px #0006}
 body.gelap #app .bar .kembali{box-shadow:none}
+/* Latar polos (sakelar di Pengaturan) */
+body.latar-polos{background-image:none}
+body.latar-polos #app .putar>.latar{display:none}
+/* Judul Hadits menyatu dengan latar */
+#app .hatas{background:color-mix(in srgb,var(--bg) 30%,transparent);backdrop-filter:blur(18px);-webkit-mask-image:linear-gradient(#000 82%,transparent)}
+/* Tombol kembali Kunci Sholat */
+#app .hkunci .bundar{width:44px;height:44px;background:color-mix(in srgb,var(--kartu) 70%,transparent);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 60%,transparent),0 8px 22px #0000001f}
+body.gelap #app .hkunci .bundar{box-shadow:inset 0 0 0 1px #ffffff24,0 8px 22px #0006}
