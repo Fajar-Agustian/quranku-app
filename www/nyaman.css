@@ -1,0 +1,22 @@
+/* Kenyamanan: tidak ada yang menutupi bacaan, pindah halaman tidak berkedip. */
+
+/* Tombol murottal punya lajur sendiri di bawah, area baca berhenti di atasnya. */
+body:has(#app .ikutib) #app{height:calc(100% - 76px - var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));padding-bottom:12px}
+.ikutib{bottom:calc(16px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+.ikutgeser{bottom:8px}
+
+/* Dynamic Island punya lajur sendiri di atas, bilah atas tidak tertutup. */
+body:has(.pulau){box-sizing:border-box;padding-top:calc(46px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}
+body:has(.pulau) #app{--safe-area-inset-top:0px;padding-top:0}
+
+/* Pindah halaman: semua bagian muncul bersamaan dan cepat. */
+#app[data-hal]>*{animation-duration:.18s;animation-delay:0s}
+
+/* Menu bawah padat, teks di belakangnya memudar dulu. */
+body #tab{background:var(--kartu);backdrop-filter:none;z-index:8}
+body.bertab::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(120px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));background:linear-gradient(transparent,var(--bg) 70%);pointer-events:none;z-index:7}
+
+/* Grid tingkat api: hanya tingkatmu yang menyala bergerak, sisanya diam agar ringan. */
+body #app .kisi>div:not(.kini) .api *,body #app .kisi>div:not(.kini) .api::before,body #app .kisi>div:not(.kini) .api::after{animation:none!important}
+body #app .kisi>div:not(.kini) .api::before,body #app .kisi>div:not(.kini) .api::after{content:none!important}
+body #app .kisi>div:not(.kini) .api svg{animation:none!important;filter:none!important}

@@ -1,3 +1,8 @@
+Versi 6.7
+- Tombol murottal dan Dynamic Island tidak lagi menutupi bacaan.
+- Pindah halaman lebih cepat dan tidak berkedip.
+- Halaman Streak lebih ringan.
+
 Versi 6.6
 - Baru: Performa (Otomatis, Hemat, Seimbang, Maksimal).
 - Sakelar latar gradasi dihapus, latar selalu bawaan.
