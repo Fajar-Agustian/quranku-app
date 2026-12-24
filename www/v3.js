@@ -1,4 +1,5 @@
 import { potong } from './potong.js';
+import { majuKhatam, infoKhatam } from './hafalan.js';
 // Mushaf, pengaturan, beranda, profil, pengingat.
 import { tajwid } from './tajwid.js';
 import { kartuQori, mulaiNanti } from './playlist.js';
@@ -47,7 +48,8 @@ export async function mushaf(no, { meta, muat, posisi }) {
   no = Math.min(Math.max(no || 1, 1), meta.halaman.length);
   const [s0, a0] = meta.halaman[no - 1], akhir = meta.halaman[no] ?? [115, 1];
   const basmalah = (await muat(1)).ayat[0][0], kepala = el('div', 'mbar'), isi = el('div', 'mushaf');
-  const pindah = n => { if (n >= 1 && n <= meta.halaman.length) location.hash = `#/m/${n}`; };
+  const buka = n => { if (n >= 1 && n <= meta.halaman.length) location.hash = `#/m/${n}`; };
+  const pindah = n => n === no + 1 ? majuKhatam(no, () => buka(n)) : buka(n);
   const logo = el('img'); logo.src = 'ikon.png'; logo.alt = '';
   const ikon = (label, d, aksi) => { const b = tombol('', '', aksi); b.ariaLabel = label; b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`; return b; };
   kepala.append(ikon('Kembali', 'M15 5l-7 7 7 7', () => location.hash = '#/'), logo, el('b', null, `Halaman ${no}`),
@@ -74,6 +76,7 @@ export async function mushaf(no, { meta, muat, posisi }) {
   isi.ontouchstart = e => ({ clientX: x, clientY: y } = e.touches[0]);
   isi.ontouchend = e => { const t = e.changedTouches[0], dx = t.clientX - x; if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(t.clientY - y)) pindah(no + (dx > 0 ? 1 : -1)); };
   app.replaceChildren(kepala, sub, isi, nav); app.scrollTo(0, 0);
+  const pantauan = infoKhatam(); if (pantauan) nav.before(el('p', 'pantau', pantauan));
   simpan('akhir', [s0, a0]); catatBaca();
 }
 

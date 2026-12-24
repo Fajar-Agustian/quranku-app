@@ -150,6 +150,11 @@ let lewatiMushaf = false;
 const putar = s => { lewatiMushaf = true; location.hash = `#/${s.no}`; setTimeout(() => v2.murottal(s), 500); };
 
 async function rute() {
+  const diminta = location.hash;
+  await gambarRute();
+  if (location.hash !== diminta) await rute(); // ketukan cepat: halaman lama jangan menimpa yang baru
+}
+async function gambarRute() {
   v2.stopGulir(); lembar.hidden = true;
   const [no, ayat] = location.hash.slice(2).split('/').map(Number);
   try {

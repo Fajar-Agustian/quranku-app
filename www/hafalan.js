@@ -116,6 +116,33 @@ function cincin(persen) {
   d.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="isi" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="${persen} 100" opacity="${persen ? 1 : 0}"/></svg>`;
   d.append(el('b', null, `${Math.floor(persen)}%`), el('small', null, 'menuju khatam')); return d;
 }
+// Pantau target: halaman yang digeser maju dihitung, lalu ditanya saat jatah hari ini tercapai.
+const jatahKini = k => {
+  const hariIni = k.log[tgl()] ?? 0, sisa = Math.max(Math.round((new Date(k.akhir) - new Date(tgl())) / 864e5) + 1, 1);
+  return { hariIni, jatah: Math.ceil((HAL - k.selesai + hariIni) / sisa) };
+};
+export function infoKhatam() {
+  const k = baca('khatam', null); if (!k || k.selesai >= HAL) return null;
+  const { hariIni, jatah } = jatahKini(k); return `Khatam hari ini: ${hariIni}/${jatah} halaman`;
+}
+export function majuKhatam(no, lanjut) {
+  const k = baca('khatam', null);
+  if (!k) return lanjut();
+  // hanya halaman berikutnya dalam urutan yang dihitung, jadi buka-buka acak tidak ikut
+  if (no === k.selesai + 1 && no <= HAL) { const h = k.log[tgl()] ?? 0; k.selesai = no; k.log[tgl()] = h + 1; simpan('khatam', k); }
+  const { hariIni, jatah } = jatahKini(k);
+  if (no !== k.selesai || hariIni < jatah || k.izin === tgl()) return lanjut();
+  const label = document.querySelector('#app .pantau'); if (label) label.textContent = infoKhatam() ?? '';
+  const tirai = document.createElement('div'); tirai.className = 'tanya';
+  const kotak = document.createElement('div'), judul = document.createElement('b'), ket = document.createElement('p');
+  judul.textContent = 'Target hari ini selesai';
+  ket.textContent = `Alhamdulillah, kamu sudah membaca ${hariIni} halaman. Mau lanjut?`;
+  const tutup = () => { tirai.remove(); removeEventListener('hashchange', tutup); };
+  const tombolnya = (teks, cls, aksi) => { const b = document.createElement('button'); b.textContent = teks; b.className = cls; b.onclick = () => { tutup(); aksi(); }; return b; };
+  kotak.append(judul, ket, tombolnya('Lanjut baca', 'ya', () => { k.izin = tgl(); simpan('khatam', k); lanjut(); }), tombolnya('Cukup dulu', '', () => {}));
+  tirai.append(kotak); addEventListener('hashchange', tutup); document.body.append(tirai);
+}
+
 export function khatam(app, meta) {
   kepala(app, 'Target Khatam', '#/beranda');
   const k = baca('khatam', null), ulangi = () => khatam(app, meta);

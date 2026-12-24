@@ -1,5 +1,6 @@
 /* Liquid glass: latar lembut, tombol dan toolbar kaca, kartu tanpa garis. Warna ikut pilihan pengguna. */
-body{background-image:radial-gradient(circle at 92% 4%,color-mix(in srgb,var(--aksen) 26%,transparent),transparent 36%),radial-gradient(circle at 100% 96%,color-mix(in srgb,var(--aksen) 16%,transparent),transparent 36%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 92% 4%,color-mix(in srgb,var(--aksen) 26%,transparent),transparent 36%),radial-gradient(circle at 100% 96%,color-mix(in srgb,var(--aksen) 16%,transparent),transparent 36%),var(--bg)}
+body{isolation:isolate}
 #app{background:transparent}
 #app .kembali,#app .pil.balik,#app .hf-balik,#app .kembali-teks,#app button.bulatan,#app .patas button,#app .bar{background:color-mix(in srgb,var(--kartu) 70%,transparent);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 60%,transparent),0 8px 22px #0000001f}
 /* Halaman baca */
@@ -13,10 +14,20 @@ body{background-image:radial-gradient(circle at 92% 4%,color-mix(in srgb,var(--a
 body.gelap #app .kembali,body.gelap #app .pil.balik,body.gelap #app .hf-balik,body.gelap #app .kembali-teks,body.gelap #app button.bulatan,body.gelap #app .patas button,body.gelap #app .bar{box-shadow:inset 0 0 0 1px #ffffff24,0 8px 22px #0006}
 body.gelap #app .bar .kembali{box-shadow:none}
 /* Latar polos (sakelar di Pengaturan) */
-body.latar-polos{background-image:none}
+body.latar-polos::before{display:none}
 body.latar-polos #app .putar>.latar{display:none}
 /* Judul Hadits menyatu dengan latar */
 #app .hatas{background:color-mix(in srgb,var(--bg) 30%,transparent);backdrop-filter:blur(18px);-webkit-mask-image:linear-gradient(#000 82%,transparent)}
 /* Tombol kembali Kunci Sholat */
 #app .hkunci .bundar{width:44px;height:44px;background:color-mix(in srgb,var(--kartu) 70%,transparent);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 60%,transparent),0 8px 22px #0000001f}
 body.gelap #app .hkunci .bundar{box-shadow:inset 0 0 0 1px #ffffff24,0 8px 22px #0006}
+/* Halaman mushaf menyatu dengan latar */
+#app .mbar{background:color-mix(in srgb,var(--bg) 30%,transparent);backdrop-filter:blur(14px)}
+.pantau{text-align:center;color:var(--redup);font-size:13px;font-weight:700;margin:8px}
+.tanya{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:28px;background:#0006}
+.tanya>div{width:100%;max-width:320px;display:grid;gap:10px;padding:22px;border-radius:28px;background:var(--kartu);color:var(--teks);text-align:center}
+.tanya b{font-size:19px}.tanya p{margin:0 0 6px;color:var(--redup)}
+.tanya button{height:46px;border-radius:99px;font-weight:700;background:var(--bg);color:var(--teks)}.tanya button.ya{background:var(--aksen);color:#fff}
+/* Tab utama langsung tampil, tanpa animasi masuk yang menunda */
+#app:is([data-hal=beranda],[data-hal=quran],[data-hal=hadits],[data-hal=sholat],[data-hal=profil])>*{animation:none!important}
+#app .msub,body.gelap #app .msub{background:none}
