@@ -40,7 +40,7 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           grep -q ACCESS_COARSE_LOCATION $M || sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/></manifest>#' $M
           grep -q SCHEDULE_EXACT_ALARM $M || sed -i 's#</manifest>#<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/></manifest>#' $M
-          for P in FOREGROUND_SERVICE FOREGROUND_SERVICE_MEDIA_PLAYBACK WAKE_LOCK POST_NOTIFICATIONS VIBRATE REQUEST_INSTALL_PACKAGES SYSTEM_ALERT_WINDOW; do
+          for P in FOREGROUND_SERVICE FOREGROUND_SERVICE_MEDIA_PLAYBACK WAKE_LOCK POST_NOTIFICATIONS VIBRATE REQUEST_INSTALL_PACKAGES SYSTEM_ALERT_WINDOW RECORD_AUDIO MODIFY_AUDIO_SETTINGS; do
             grep -q "permission.$P\"" $M || sed -i "s#</manifest>#<uses-permission android:name=\"android.permission.$P\"/></manifest>#" $M
           done
           sed -i 's#android:allowBackup="true"#android:allowBackup="false"#' $M

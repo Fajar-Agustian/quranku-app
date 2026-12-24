@@ -13,6 +13,7 @@ import { halamanStreak } from './api.js';
 import { halamanHadits } from './hadits.js';
 import * as daftarPutar from './playlist.js';
 import { istimewa, akses, terapkanAkses } from './istimewa.js';
+import { bareng } from './bareng.js';
 const app = document.getElementById('app'), lembar = document.getElementById('lembar');
 const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const simpan = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -166,6 +167,7 @@ async function rute() {
     else if (bagian === 'kunci') await halamanKunci();
     else if (bagian === 'atur') v3.pengaturan(ctx);
     else if (bagian === 'istimewa') await istimewa(ctx);
+    else if (bagian === 'bareng') await bareng(ctx);
     else if (bagian === 'beranda') v3.beranda(ctx);
     else if (bagian === 'streak') halamanStreak();
     else if (bagian === 'dzikir') ibadah.dzikir(location.hash.split('/')[2]);
