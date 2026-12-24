@@ -33,3 +33,9 @@ if 'Widget$Sholat' not in s:
 s = open(p).read()
 if 'TTS_SERVICE' not in s:
     open(p, 'w').write(s.replace('</manifest>', '<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries></manifest>'))
+
+# Alamat balik login Google: quranku://masuk
+m = 'android/app/src/main/AndroidManifest.xml'
+t = open(m).read()
+if 'android:scheme="quranku"' not in t:
+    open(m, 'w').write(t.replace('</activity>', '<intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="quranku" android:host="masuk"/></intent-filter></activity>', 1))
