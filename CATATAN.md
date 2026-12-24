@@ -1,3 +1,6 @@
+Versi 6.0
+- Hafalan dan Target Khatam didesain ulang, animasi per halaman, tombol gaya kaca yang bisa diatur.
+
 Versi 5.9
 - Baru: Hafalan (ulang ayat, teks disamarkan, jadwal murajaah) dan Target Khatam. Keduanya ada di Beranda.
 

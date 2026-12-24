@@ -33,21 +33,34 @@ export function kartuBeranda(app) {
 }
 
 /* ---------- Hafalan ---------- */
+const bulat = isi => el('span', 'hf-bulat', isi);
+const angkaBesar = (n, ket) => { const d = el('div', 'hf-angka'); d.append(el('b', null, n), el('small', null, ket)); return d; };
 export function halaman(app, meta, muat) {
   henti(); kepala(app, 'Hafalan', '#/beranda');
-  const list = baca('hafalan', []), nama = s => meta.surah[s - 1].nama;
+  const list = baca('hafalan', []), nama = s => meta.surah[s - 1].nama, due = list.filter(x => x.jatuh <= tgl()).length;
+  const hero = el('div', 'hf-hero');
+  hero.append(el('p', null, due ? `${due} bacaan menunggu diulang` : 'Sedikit demi sedikit, asal rutin'),
+    angkaBesar(list.length, 'Bacaan dilatih'), angkaBesar(due, 'Ulang hari ini'), angkaBesar(list.filter(x => x.level >= 3).length, 'Makin kuat'));
   const [ls, s] = pilih('Surah', meta.surah.map(x => [x.no, `${x.no}. ${x.nama}`]), 114);
   const [ld, d] = pilih('Dari ayat', [], 1), [lh, h] = pilih('Sampai ayat', [], 1);
-  const isiAyat = () => { const n = meta.surah[s.value - 1].jumlah; for (const x of [d, h]) x.replaceChildren(...angka(n).map(([v, t]) => new Option(t, v))); d.value = 1; h.value = Math.min(n, 5); };
+  const cepat = el('div', 'hf-cepat');
+  const isiAyat = () => {
+    const n = meta.surah[s.value - 1].jumlah; for (const x of [d, h]) x.replaceChildren(...angka(n).map(([v, t]) => new Option(t, v))); d.value = 1; h.value = Math.min(n, 5);
+    for (const b of cepat.children) b.classList.toggle('aktif', b.dataset.s === s.value);
+  };
+  for (const no of [1, 112, 113, 114, 67, 36]) { const b = tb('', nama(no), () => { s.value = no; isiAyat(); }); b.dataset.s = no; cepat.append(b); }
   s.onchange = isiAyat; d.onchange = () => { if (+h.value < +d.value) h.value = d.value; }; isiAyat();
-  app.append(kartu(ls, ld, lh, tb('hf-utama', 'Mulai menghafal', () => latih(app, meta, muat, { s: +s.value, a1: +d.value, a2: Math.max(+d.value, +h.value) }))));
+  app.append(hero, el('h2', 'hf-judul', 'Latihan baru'), cepat, kartu(ls, ld, lh, tb('hf-utama', 'Mulai menghafal', () => latih(app, meta, muat, { s: +s.value, a1: +d.value, a2: Math.max(+d.value, +h.value) }))));
+  app.append(el('h2', 'hf-judul', 'Jadwal murajaah'));
   if (!list.length) return app.append(el('p', 'hf-ket', 'Bacaan yang sudah kamu latih akan muncul di sini untuk diulang sesuai jadwal.'));
-  app.append(el('h2', 'hf-judul', 'Jadwal murajaah'), kartu(...list.sort((a, b) => a.jatuh.localeCompare(b.jatuh)).map(x => {
-    const r = el('div', 'hf-item'), b = tb('hf-baris', null, () => latih(app, meta, muat, x));
-    b.append(el('b', null, `${nama(x.s)} ${x.a1}–${x.a2}`), el('small', x.jatuh <= tgl() ? 'hf-jatuh' : null, x.jatuh <= tgl() ? 'Ulang hari ini' : `Ulang ${x.jatuh.split('-').reverse().join('/')}`));
+  app.append(...list.sort((a, b) => a.jatuh.localeCompare(b.jatuh)).map(x => {
+    const r = el('div', 'hf-item'), b = tb('hf-baris', null, () => latih(app, meta, muat, x)), t = el('span'), titik = el('i', 'hf-titik');
+    for (let n = 0; n < JEDA.length; n++) titik.append(el('u', n < x.level ? 'isi' : ''));
+    t.append(el('b', null, `${nama(x.s)} ${x.a1}–${x.a2}`), el('small', x.jatuh <= tgl() ? 'hf-jatuh' : null, x.jatuh <= tgl() ? 'Ulang hari ini' : `Ulang ${x.jatuh.split('-').reverse().join('/')}`), titik);
+    b.append(bulat(x.s), t);
     const hapus = tb('hf-hapus', '✕', () => { if (hapus.textContent === '✕') return hapus.textContent = 'Hapus?'; simpan('hafalan', list.filter(y => y !== x)); halaman(app, meta, muat); });
     r.append(b, hapus); return r;
-  })));
+  }));
 }
 
 async function latih(app, meta, muat, x) {
@@ -98,29 +111,42 @@ async function latih(app, meta, muat, x) {
 }
 
 /* ---------- Target Khatam ---------- */
+function cincin(persen) {
+  const d = el('div', 'hf-cincin');
+  d.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="isi" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="${persen} 100" opacity="${persen ? 1 : 0}"/></svg>`;
+  d.append(el('b', null, `${Math.floor(persen)}%`), el('small', null, 'menuju khatam')); return d;
+}
 export function khatam(app, meta) {
   kepala(app, 'Target Khatam', '#/beranda');
   const k = baca('khatam', null), ulangi = () => khatam(app, meta);
   if (!k) {
-    const [lh, h] = pilih('Selesai dalam', [15, 30, 60, 90, 180, 365].map(n => [n, `${n} hari`]), 30);
-    const [lm, m] = pilih('Mulai dari halaman', angka(HAL), 1);
-    return app.append(kartu(lh, lm, tb('hf-utama', 'Buat target', () => { simpan('khatam', { akhir: tgl(+h.value - 1), selesai: +m.value - 1, log: {} }); ulangi(); })));
+    let hari = 30;
+    const [lm, m] = pilih('Mulai dari halaman', angka(HAL), 1), pilihan = el('div', 'hf-petak');
+    for (const n of [15, 30, 60, 90, 180, 365]) {
+      const b = tb(n === hari ? 'aktif' : '', null, () => { hari = n; for (const x of pilihan.children) x.classList.toggle('aktif', x === b); });
+      b.append(el('b', null, `${n} hari`), el('small', null, `± ${Math.ceil(HAL / n)} halaman/hari`)); pilihan.append(b);
+    }
+    return app.append(cincin(0), el('h2', 'hf-judul', 'Selesai dalam'), pilihan, kartu(lm, tb('hf-utama', 'Buat target', () => { simpan('khatam', { akhir: tgl(hari - 1), selesai: +m.value - 1, log: {} }); ulangi(); })));
   }
   const hariIni = k.log[tgl()] ?? 0, awal = k.selesai - hariIni;
   const sisaHari = Math.max(Math.round((new Date(k.akhir) - new Date(tgl())) / 864e5) + 1, 1);
   const jatah = Math.ceil((HAL - awal) / sisaHari), kurang = Math.max(Math.min(jatah - hariIni, HAL - k.selesai), 0);
   const catat = n => { n = Math.max(Math.min(n, HAL - k.selesai), -hariIni); k.selesai += n; k.log[tgl()] = hariIni + n; simpan('khatam', k); ulangi(); };
-  const atas = kartu(el('b', 'hf-besar', `${Math.floor(k.selesai / HAL * 100)}%`), batang(k.selesai / HAL * 100), el('p', 'hf-ket', `${k.selesai} dari ${HAL} halaman, sisa ${sisaHari} hari`));
-  app.append(atas);
+  const tiga = el('div', 'hf-tiga');
+  tiga.append(angkaBesar(`${k.selesai}`, `dari ${HAL} halaman`), angkaBesar(sisaHari, 'hari tersisa'), angkaBesar(jatah, 'halaman/hari'));
+  app.append(cincin(k.selesai / HAL * 100), tiga);
   if (k.selesai >= HAL) app.append(el('p', 'hf-ket', 'Alhamdulillah, kamu sudah khatam. Semoga Allah menerima bacaanmu.'));
   else {
     const hal = k.selesai + 1, [s, a] = meta.halaman[hal - 1];
-    app.append(kartu(el('b', null, kurang ? `Hari ini: ${kurang} halaman lagi` : 'Target hari ini selesai'),
+    app.append(kartu(el('b', null, kurang ? `Hari ini: ${kurang} halaman lagi` : 'Target hari ini selesai'), batang(jatah ? hariIni / jatah * 100 : 100),
       el('p', 'hf-ket', `Berikutnya halaman ${hal}, ${meta.surah[s - 1].nama} ayat ${a}`),
       tb('hf-utama', `Baca halaman ${hal}`, () => location.hash = `#/m/${hal}`),
       tb('hf-kedua', 'Tandai 1 halaman selesai', () => catat(1)),
       ...(kurang > 1 ? [tb('hf-kedua', `Tandai ${kurang} halaman selesai`, () => catat(kurang))] : [])));
   }
+  const juz = el('div', 'hf-juz');
+  for (let n = 1; n <= 30; n++) juz.append(el('span', k.selesai >= (n === 30 ? HAL : n * 20 + 1) ? 'isi' : '', n));
+  app.append(el('h2', 'hf-judul', 'Perjalanan 30 juz'), juz);
   if (hariIni) app.append(tb('hf-kedua', 'Batalkan 1 halaman', () => catat(-1)));
   const buang = tb('hf-bahaya', 'Hapus target', () => { if (buang.textContent === 'Hapus target') return buang.textContent = 'Ketuk lagi untuk menghapus'; simpan('khatam', null); ulangi(); });
   app.append(buang);

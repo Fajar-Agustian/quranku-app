@@ -87,6 +87,7 @@ const INGAT = [
   ['petang', 'Dzikir petang', '16:30', 'Dzikir petang', 'Saatnya dzikir petang.', '#/dzikir'],
 ];
 window.Capacitor?.Plugins?.LocalNotifications?.addListener('localNotificationActionPerformed', e => { const ke = e.notification.extra?.ke; if (ke) location.hash = ke; });
+import { panelKaca } from './kaca.js';
 export function pengaturan({ atur, terapkan, }) {
   const set = k => v => { atur[k] = v; terapkan(); };
   const geser = isian('range', atur.skala, v => set('skala')(Number(v))); geser.min = .8; geser.max = 2.4; geser.step = .1; geser.value = atur.skala;
@@ -110,6 +111,7 @@ export function pengaturan({ atur, terapkan, }) {
     ...grup('Aksesibilitas', baris('Sahabat Istimewa', tombol('pil', 'Buka', () => location.hash = '#/istimewa'))),
     ...grup('Ibadah', baris('Panduan tajwid', tombol('pil', 'Buka', () => location.hash = '#/tajwid')), baris('Kunci aplikasi saat waktu sholat', tombol('pil', 'Atur', () => location.hash = '#/kunci'))),
     ...grup('Warna tampilan', kotakWarna()),
+    ...grup('Gaya tombol', panelKaca()),
     ...grup('Pembaruan',
       baris('Info update', tombol('pil', 'Lihat', infoUpdate)),
       baris('Cari versi baru', tombol('pil', 'Periksa', async e => { const b = e.currentTarget; b.textContent = 'Memeriksa…'; await cekVersi(); b.textContent = 'Periksa'; })),
