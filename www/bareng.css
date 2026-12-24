@@ -100,3 +100,29 @@
 .db-doa{direction:rtl;text-align:center;font-size:26px;line-height:2}
 .db-orang button{width:78px}
 .db-lembar .db-pil{justify-content:center;text-align:center}
+
+.db-lembar,.db-lembar button{font-family:system-ui,sans-serif}
+.db-surah{display:flex;align-items:center;border-bottom:1px solid var(--garis)}
+.db-surah>button:first-child{flex:1;display:flex;align-items:center;gap:14px;padding:10px 0;background:none;border:0;box-shadow:none;border-radius:0;color:var(--teks);text-align:left}
+.db-nomor{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--chip);color:var(--hijautua);font-weight:700;font-size:14px}
+.db-namaarab{font-size:22px;color:var(--hijautua)}
+.db-undangan{display:grid;justify-items:center;gap:6px;padding:18px;border:2px double var(--aksen);border-radius:20px;text-align:center}
+.db-undangan b{font-size:19px}.db-undangan small{color:var(--redup)}
+.db-kotakkode{display:flex;gap:6px;margin:8px 0;user-select:all}
+.db-kotakkode span{display:grid;place-items:center;width:40px;height:50px;border-radius:12px;background:var(--chip);color:var(--hijautua);font-size:26px;font-weight:800}
+.db-tulis{position:relative}
+.db-ketik{position:absolute;left:18px;bottom:100%;display:flex;align-items:center;gap:3px;padding:4px 12px;border-radius:99px;background:var(--kartu);color:var(--redup);font-size:12px}
+.db-ketik[hidden]{display:none}
+.db-ketik i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.db-orang button{width:88px}.db-orang small{font-size:11px}
+@media (prefers-reduced-motion:no-preference){
+.db-ketik i{animation:db-titik 1s infinite}.db-ketik i:nth-of-type(2){animation-delay:.15s}.db-ketik i:nth-of-type(3){animation-delay:.3s}
+.db-ayat>*,.db-dalil,.db-baris{animation:db-muncul .45s ease both}
+.db-obrolan>:last-child{animation:db-muncul .25s ease both}
+.db-lembar{animation:db-naik .25s ease}
+.db-kartu.main .db-sampul{animation:db-denyut 1.8s ease-in-out infinite}
+}
+@keyframes db-titik{50%{transform:translateY(-4px)}}
+@keyframes db-muncul{from{opacity:0;transform:translateY(8px)}}
+@keyframes db-naik{from{transform:translateY(40px);opacity:0}}
+@keyframes db-denyut{50%{transform:scale(1.07)}}

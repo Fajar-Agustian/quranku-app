@@ -18,7 +18,7 @@ const simpan = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } c
 // Panggilan suara hanya di ruang tertutup (undangan). Ubah ke true untuk membukanya di ruang publik.
 const SUARA_DI_RUANG_PUBLIK = false;
 const QORI = { '01': 'Abdullah Al-Juhany', '02': 'Abdul Muhsin Al-Qasim', '03': 'Abdurrahman As-Sudais', '04': 'Ibrahim Al-Dossari', '05': 'Misyari Rasyid Al-Afasi', '06': 'Yasser Al-Dosari' };
-const JENIS = { dengar: 'Simak murottal', belajar: 'Tadabbur ayat', tadarus: 'Tadarus bergiliran' };
+const JENIS = { ikuti: 'Ikuti murottal', dengar: 'Simak murottal', belajar: 'Tadabbur ayat', tadarus: 'Tadarus bergiliran' };
 const SAPA = ['Aamiin', 'Masya Allah', 'Mohon diulang', 'Saya mau bertanya', 'Sudah paham', 'Jazakallah khair'];
 const HURUF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const acakKode = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => HURUF[x % HURUF.length]).join('');
@@ -124,16 +124,35 @@ function kirimPesan(teks) {
   catatPesan({ dari: saya, nama: namaSaya(), teks, sendiri: true });
   return true;
 }
+const mengetik = new Map();
+let ketikTerakhir = 0;
+function isiKetik() {
+  if (!ui.ketik) return;
+  const n = [...mengetik.entries()].filter(([id]) => !diblokir.has(id)).map(([, v]) => v.nama);
+  ui.ketik.hidden = !n.length;
+  if (n.length) ui.ketik.replaceChildren(el('span', null, `${n.length > 2 ? 'Beberapa orang' : n.join(' dan ')} sedang mengetik`), el('i'), el('i'), el('i'));
+}
+const berhentiKetik = id => { clearTimeout(mengetik.get(id)?.t); mengetik.delete(id); isiKetik(); };
+function terimaKetik(id, nama) {
+  if (typeof id !== 'string' || id === saya) return;
+  clearTimeout(mengetik.get(id)?.t);
+  mengetik.set(id, { nama, t: setTimeout(() => berhentiKetik(id), 3500) }); isiKetik();
+}
 function kotakTulis() {
   const f = el('div', 'db-tulis'), i = isian('Tulis pesan', 300), kirim = () => denganNama(() => { if (kirimPesan(i.value)) i.value = ''; });
   i.enterKeyHint = 'send'; i.onkeydown = e => { if (e.key === 'Enter') kirim(); };
-  f.append(i, tik('db-kirim', 'naik', 'Kirim', kirim));
+  i.oninput = () => {
+    if (!i.value || !namaSaya() || Date.now() - ketikTerakhir < 2000) return;
+    ketikTerakhir = Date.now(); (R ? R.sambungan : lobi)?.kirim('ketik', { dari: saya, nama: namaSaya() });
+  };
+  ui.ketik = el('div', 'db-ketik'); ui.ketik.hidden = true;
+  f.append(ui.ketik, i, tik('db-kirim', 'naik', 'Kirim', kirim));
   return f;
 }
 const terimaObrol = (isi, nama) => {
   const teks = tanpaTautan(rapi(isi.teks, 300));
   if (!teks || typeof isi.dari !== 'string' || isi.dari === saya || terlaluCepat(isi.dari)) return;
-  catatPesan({ dari: isi.dari, nama, teks });
+  berhentiKetik(isi.dari); catatPesan({ dari: isi.dari, nama, teks });
 };
 
 /* ---------- Lobi: ruang aktif dan obrolan umum ---------- */
@@ -149,7 +168,7 @@ function sambungLobi() {
         .sort((a, b) => b.n - a.n).slice(0, 50);
       isiRuangAktif();
     },
-    pesan: (jenis, isi) => { if (jenis === 'obrol' && !R) terimaObrol(isi, rapi(isi.nama) || 'Teman'); },
+    pesan: (jenis, isi) => { if (jenis === 'obrol' && !R) terimaObrol(isi, rapi(isi.nama) || 'Teman'); else if (jenis === 'ketik' && !R) terimaKetik(isi.dari, rapi(isi.nama) || 'Teman'); },
   });
 }
 const putusLobi = () => { lobi?.tutup(); lobi = null; ruangAktif = []; };
@@ -189,6 +208,28 @@ function gabungKode() {
     k.focus();
   });
 }
+function akun() {
+  const a = baca('akun', null);
+  if (a) return lembar('Akunmu', el('p', 'db-ket tengah', `${a.nama} (${a.email})`), tombol('db-pil merah', 'Keluar akun', () => {
+    simpan('akun', null); simpan('profil', { ...baca('profil', {}), nama: '' }); akun();
+  }));
+  const nama = isian('Nama (untuk daftar)', 24), email = isian('Email', 80), sandi = isian('Kata sandi, minimal 8 karakter', 72), ket = el('p', 'db-ket tengah');
+  email.type = 'email'; sandi.type = 'password';
+  const kirim = async baru => {
+    if (!email.value.includes('@') || sandi.value.length < 8 || (baru && !rapi(nama.value))) return ket.textContent = 'Lengkapi isiannya dulu.';
+    ket.textContent = 'Sebentar…';
+    try {
+      const res = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/auth/v1/${baru ? 'signup' : 'token?grant_type=password'}`, { method: 'POST', headers: { apikey: SUPABASE_KUNCI, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.value.trim(), password: sandi.value, ...(baru ? { data: { nama: rapi(nama.value) } } : {}) }) });
+      const d = await res.json();
+      if (!res.ok) return ket.textContent = d.msg || d.error_description || 'Gagal. Coba lagi.';
+      if (!d.access_token) return ket.textContent = 'Cek email untuk konfirmasi, lalu tekan Masuk.';
+      const n = rapi(d.user.user_metadata?.nama) || 'Teman';
+      simpan('akun', { nama: n, email: d.user.email }); simpan('profil', { ...baca('profil', {}), nama: n }); akun();
+    } catch { ket.textContent = 'Tidak bisa terhubung. Cek internet.'; }
+  };
+  lembar('Masuk atau daftar', nama, email, sandi, tombol('db-pil', 'Masuk', () => kirim(false)), tombol('db-pil abu', 'Daftar akun baru', () => kirim(true)), ket);
+}
 function gambarLobi() {
   const layar = el('div', 'db-layar'), atas = el('header', 'db-atas'), kepala = el('div', 'db-judul');
   kepala.append(el('h1', null, 'Belajar Bareng'), tik('db-bulat hijau', 'tambah', 'Buka halaqah', bukaRuangBaru));
@@ -204,7 +245,8 @@ function gambarLobi() {
     const kode = tombol('db-pil besar abu', null, gabungKode); kode.append(ikon('kode'), 'Gabung dengan kode');
     ui.daftarRuang = el('div');
     const dalil = el('p', 'db-dalil', 'Majelis yang membaca dan mempelajari Al-Qur’an dinaungi ketenangan dan rahmat.'); dalil.append(el('small', null, 'Makna hadits riwayat Muslim'));
-    gulir.append(dalil, buka, kode, ui.cari, el('p', 'db-label', 'Halaqah berlangsung'), ui.daftarRuang);
+    const tombolAkun = tombol('db-pil besar abu', baca('akun', null) ? `Akun: ${baca('akun', null).nama}` : 'Masuk atau daftar akun', akun);
+    gulir.append(dalil, tombolAkun, buka, kode, ui.cari, el('p', 'db-label', 'Halaqah berlangsung'), ui.daftarRuang);
     app.replaceChildren(layar); isiRuangAktif();
   } else {
     ui.obrolan = el('div', 'db-obrolan');
@@ -234,7 +276,7 @@ async function alamat(k) {
 async function terapkanAudio() {
   const ruang = R, k = ruang?.k; if (!k) return;
   if (k.mode === 'tadarus') { urutan++; kunciAudio = ''; audio.pause(); return; } // peserta sendiri yang membaca
-  const kunci = `${k.mode}:${k.q}:${k.s}:${k.mode === 'belajar' ? `${k.a}:${k.n}` : ''}`;
+  const kunci = `${k.mode}:${k.q}:${k.s}:${k.mode !== 'dengar' ? `${k.a}:${k.n}` : ''}`;
   if (kunci !== kunciAudio) {
     kunciAudio = kunci; audio.pause(); audio.removeAttribute('src');
     const n = ++urutan;
@@ -270,7 +312,8 @@ function ubah(perubahan) {
 }
 audio.onended = () => {
   if (!R?.tuan) return;
-  if (R.k.mode === 'belajar') return ubah({ main: false });
+  if (R.k.mode === 'ikuti' && R.k.a < meta.surah[R.k.s - 1].jumlah) return ubah({ a: R.k.a + 1 });
+  if (R.k.mode !== 'dengar') return ubah({ main: false });
   const d = R.k.daftar, i = d.indexOf(R.k.s);
   i >= 0 && i + 1 < d.length ? ubah({ s: d[i + 1], a: 1, pos: 0, main: true }) : ubah({ main: false, pos: 0 });
 };
@@ -316,6 +359,7 @@ async function masuk(kode, tuan, judul, publik, mode = 'dengar') {
         if (lama !== tanpaPos(k)) segarkan();
       } else if (jenis === 'keluarkan' && dariTuan && isi.ke === saya) { keluar(); lembar('Kamu dikeluarkan', el('p', 'db-ket', 'Pembimbing mengeluarkanmu dari ruang.')); }
       else if (jenis === 'selesai' && ruang.tuan && ruang.k.mode === 'tadarus' && isi.dari === ruang.k.giliran) lanjutGiliran(1);
+      else if (jenis === 'ketik') { const o = ruang.orang.find(x => x.id === isi.dari); if (o) terimaKetik(o.id, o.nama); }
       else if (jenis === 'obrol') { const o = ruang.orang.find(x => x.id === isi.dari); if (o) terimaObrol(isi, o.nama); }
       else if (jenis === 'rtc' && bolehSuara() && ruang.orang.some(o => o.id === isi.dari)) ruang.telepon?.terima(isi);
     },
@@ -325,24 +369,31 @@ async function masuk(kode, tuan, judul, publik, mode = 'dengar') {
 function keluar() {
   if (!R) return;
   R.telepon?.tutup(); R.iklan?.tutup(); R.sambungan?.tutup(); R = null;
-  urutan++; kunciAudio = ''; audio.pause(); audio.removeAttribute('src'); tutupLembar(); tutupTelepon(); gambar();
+  mengetik.clear(); urutan++; kunciAudio = ''; audio.pause(); audio.removeAttribute('src'); tutupLembar(); tutupTelepon(); gambar();
   const doa = el('p', 'db-doa', 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ'); doa.lang = 'ar';
   lembar('Doa penutup majelis', doa, el('p', 'db-ket tengah', 'Mahasuci Engkau ya Allah dan segala puji bagi-Mu. Aku bersaksi tiada Tuhan selain Engkau. Aku memohon ampun dan bertobat kepada-Mu.'));
 }
 
 /* ---------- Halaman ruang ---------- */
 function undang() {
-  const teks = `Yuk ngaji bareng di Quranku. Kode ruang: ${R.kode}`, ket = el('p', 'db-ket tengah');
-  lembar('Undang teman', el('p', 'db-kodebesar', R.kode), tombol('db-pil', 'Bagikan kode', () => {
-    const p = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins.Share;
-    const salin = () => navigator.clipboard?.writeText(teks).then(() => ket.textContent = 'Kode disalin.');
-    (p ? p.share({ text: teks }) : navigator.share ? navigator.share({ text: teks }) : salin())?.catch(() => {});
-  }), ket);
+  const k = R.k, judul = k?.judul || 'Halaqah', acara = k ? `${JENIS[k.mode]}, QS ${namaSurah(k.s)}` : '';
+  const teks = `Assalamu’alaikum. Yuk gabung halaqah “${judul}” di Quranku.\n${acara}\nKode: ${R.kode}\nBuka Belajar Bareng, lalu pilih Gabung dengan kode.`;
+  const ket = el('p', 'db-ket tengah'), kartu = el('div', 'db-undangan'), kode = el('div', 'db-kotakkode');
+  for (const h of R.kode) kode.append(el('span', null, h));
+  kartu.append(ikon('kitab'), el('b', null, judul), el('small', null, acara), kode, el('small', null, `Diundang oleh ${namaSaya()}`));
+  const salin = () => navigator.clipboard?.writeText(teks).then(() => ket.textContent = 'Undangan disalin.').catch(() => ket.textContent = 'Gagal menyalin.');
+  lembar('Undang teman', kartu,
+    tombol('db-pil', 'Kirim lewat WhatsApp', () => window.open(`https://wa.me/?text=${encodeURIComponent(teks)}`, '_blank')),
+    tombol('db-pil abu', 'Salin undangan', salin),
+    tombol('db-pil abu', 'Aplikasi lain', () => {
+      const p = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins.Share;
+      (p ? p.share({ text: teks }) : navigator.share ? navigator.share({ text: teks }) : salin())?.catch(() => {});
+    }), ket);
 }
 function barisSurah(s, aksi, ekstra) {
-  const r = el('div', 'db-baris kecil'), b = tombol('db-isi', null, aksi), t = el('span', 'db-teks');
-  t.append(el('b', null, namaSurah(s)), el('small', null, `${meta.surah[s - 1].jumlah} ayat`));
-  b.append(el('span', 'db-avatar', s), t); r.append(b); if (ekstra) r.append(ekstra); return r;
+  const r = el('div', 'db-surah'), b = tombol('', null, aksi), t = el('span', 'db-teks'), d = meta.surah[s - 1];
+  t.append(el('b', null, d.nama), el('small', null, `${d.jumlah} ayat`));
+  b.append(el('span', 'db-nomor', s), t, el('span', 'db-namaarab', d.arab ?? '')); r.append(b); if (ekstra) r.append(ekstra); return r;
 }
 function antrean() {
   const k = R.k; if (!k) return;
@@ -416,9 +467,9 @@ function segarkan() {
     if (R.tuan) isi.push(tombol('db-pil abu', 'Ayat sebelumnya', () => lanjutGiliran(-1)), tombol('db-pil', 'Giliran berikutnya', () => lanjutGiliran(1)));
     else if (k.giliran === saya) isi.push(tombol('db-pil', 'Selesai membaca', () => R.sambungan.kirim('selesai', { dari: saya })));
   } else if (R.tuan && ada) {
-    const lompat = d => { if (k.mode === 'belajar') { const a = k.a + d; if (a >= 1 && a <= meta.surah[k.s - 1].jumlah) ubah({ a, main: false }); return; } const s = k.daftar[k.daftar.indexOf(k.s) + d]; if (s) ubah({ s, a: 1, pos: 0, main: true }); };
+    const lompat = d => { if (k.mode !== 'dengar') { const a = k.a + d; if (a >= 1 && a <= meta.surah[k.s - 1].jumlah) ubah({ a, main: k.mode === 'ikuti' && k.main }); return; } const s = k.daftar[k.daftar.indexOf(k.s) + d]; if (s) ubah({ s, a: 1, pos: 0, main: true }); };
     isi.push(tik('db-bulat', 'mundur', k.mode === 'belajar' ? 'Ayat sebelumnya' : 'Surah sebelumnya', () => lompat(-1)),
-      tik('db-bulat hijau besar', k.main ? 'jeda' : 'main', k.main ? 'Jeda untuk semua' : 'Putar untuk semua', () => ubah(k.mode === 'belajar' ? (k.main ? { main: false } : { main: true, n: k.n + 1 }) : { main: !k.main, pos: audio.currentTime || 0 })),
+      tik('db-bulat hijau besar', k.main ? 'jeda' : 'main', k.main ? 'Jeda untuk semua' : 'Putar untuk semua', () => ubah(k.mode !== 'dengar' ? (k.main ? { main: false } : { main: true, n: k.n + 1 }) : { main: !k.main, pos: audio.currentTime || 0 })),
       tik('db-bulat', 'maju', k.mode === 'belajar' ? 'Ayat berikutnya' : 'Surah berikutnya', () => lompat(1)));
   }
   if (R.senyap) isi.push(tombol('db-pil', 'Ketuk untuk mendengar', () => { R.senyap = false; terapkanAudio(); segarkan(); }));
