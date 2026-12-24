@@ -1,0 +1,37 @@
+/* Hemat: animasi diselesaikan seketika (bukan dimatikan, supaya layar pembuka tetap tertutup). */
+body[data-perf=hemat] *,body[data-perf=hemat] *::before,body[data-perf=hemat] *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;backdrop-filter:none!important}
+body[data-perf=hemat] .api svg,body[data-perf=hemat] .megah>.api{filter:none!important}
+body[data-perf=hemat] #tab,body[data-perf=hemat] #app .mbar,body[data-perf=hemat] #app .hatas{background:var(--bg)}
+
+/* Maksimal */
+.riak{position:fixed;z-index:999;width:16px;height:16px;margin:-8px;border-radius:50%;pointer-events:none;background:var(--aksen);animation:riak .5s ease-out forwards}
+@keyframes riak{from{opacity:.55}to{opacity:0;scale:7}}
+@media (prefers-reduced-motion:no-preference){
+/* api membara: lidah api lebih liar, pendar berdenyut, bara beterbangan */
+body[data-perf=maks] .api:not(.mati) path{animation-duration:.75s}
+body[data-perf=maks] .api:not(.mati) .l2{animation-duration:.52s}
+body[data-perf=maks] .api:not(.mati) .l3{animation-duration:.34s}
+body[data-perf=maks] .api:not(.mati) svg{animation:bara .9s ease-in-out infinite alternate}
+body[data-perf=maks] .api:not(.mati):not(.panggung .api,.megah>.api){position:relative}
+body[data-perf=maks] .api:not(.mati):not(.panggung .api,.megah>.api)::before,
+body[data-perf=maks] .api:not(.mati):not(.panggung .api,.megah>.api)::after{content:'';position:absolute;left:50%;bottom:30%;width:5px;height:5px;border-radius:50%;pointer-events:none;background:#ffd84d;box-shadow:-18px 8px 0 -1px var(--nyala,#ff8a1f),16px -4px 0 0 #ffb02e,-7px -20px 0 -1.5px #fff3b0,22px 14px 0 -1px var(--nyala,#ff8a1f);animation:terbang 1.3s ease-out infinite}
+body[data-perf=maks] .api:not(.mati):not(.panggung .api,.megah>.api)::after{scale:-1 1;animation-delay:-.65s}
+/* api besar (halaman streak dan perayaan): bara lebih banyak dan lebih tinggi */
+body[data-perf=maks] .megah::before,body[data-perf=maks] .megah::after{content:'';position:absolute;z-index:2;left:50%;bottom:35%;width:8px;height:8px;border-radius:50%;pointer-events:none;background:#ffd84d;box-shadow:-48px 18px 0 -1px var(--api,#ff8a1f),44px -8px 0 0 #ffb02e,-22px -46px 0 -2px #fff3b0,58px 34px 0 -2px var(--api,#ff8a1f),18px -70px 0 -2.5px #ffd84d,-60px -30px 0 -2.5px #ffb02e;animation:terbang-jauh 1.5s ease-out infinite}
+body[data-perf=maks] .megah::after{scale:-1 1;animation-delay:-.75s}
+/* daftar muncul saat digulir */
+body[data-perf=maks] #app .baris{animation:muncul-gulir both;animation-timeline:view();animation-range:entry 0% entry 90%}
+body[data-perf=maks] #app[data-hal]>.ayat{animation:geser-gulir both;animation-timeline:view();animation-range:entry 0% entry 60%}
+/* cincin dan batang khatam berkilau */
+body[data-perf=maks] .hf-cincin .isi{filter:drop-shadow(0 0 6px var(--aksen))}
+body[data-perf=maks] .hf-batang i{background-image:linear-gradient(100deg,transparent 30%,#fff9 50%,transparent 70%);background-size:200% 100%;animation:kilau-batang 1.6s linear infinite}
+/* tombol membal saat ditekan */
+body[data-perf=maks] #app button{transition:scale .35s cubic-bezier(.3,2,.4,1)}
+body[data-perf=maks] #app button:active{scale:.94}
+}
+@keyframes bara{from{filter:drop-shadow(0 0 6px var(--nyala,#ff8a1f)) brightness(1)}to{filter:drop-shadow(0 0 16px var(--nyala,#ff8a1f)) drop-shadow(0 0 30px var(--nyala,#ff8a1f)) brightness(1.25)}}
+@keyframes terbang{from{opacity:1;translate:-50% 0}to{opacity:0;translate:-50% -60px}}
+@keyframes muncul-gulir{from{opacity:.25;translate:0 22px;scale:.96}}
+@keyframes geser-gulir{from{translate:0 20px}}
+@keyframes kilau-batang{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes terbang-jauh{from{opacity:1;translate:-50% 0}to{opacity:0;translate:-50% -110px}}

@@ -1,4 +1,5 @@
 import { potong } from './potong.js';
+import { PILIHAN, ketPerforma } from './performa.js';
 import { majuKhatam, infoKhatam } from './hafalan.js';
 // Mushaf, pengaturan, beranda, profil, pengingat.
 import { tajwid } from './tajwid.js';
@@ -95,14 +96,16 @@ export function pengaturan({ atur, terapkan, }) {
   const geser = isian('range', atur.skala, v => set('skala')(Number(v))); geser.min = .8; geser.max = 2.4; geser.step = .1; geser.value = atur.skala;
   const p = baca('ingat', {}), ubah = k => async v => { p[k] = v; simpan('ingat', p); status.textContent = await jadwalkan(true); };
   const status = el('p', 'sub');
+  const ket = el('p', 'sub', ketPerforma());
   const grup = (judul, ...isi) => { const g = el('section', 'grup'); g.append(...isi); return [el('p', 'judul', judul), g]; };
   const saklar = (nilai, ubah) => { const i = isian('checkbox', nilai, ubah); i.className = 'saklar'; return i; };
   app.replaceChildren(tombol('pil balik', '‹ Kembali', () => history.back()), el('h1', null, 'Pengaturan'),
+    ...grup('Performa', baris('Tingkat performa', opsi(PILIHAN, atur.performa ?? 'auto', v => { set('performa')(v); ket.textContent = ketPerforma(); }))),
+    ket,
     ...grup('Tampilan',
       baris('Mode baca', opsi([['arti', 'Per ayat + terjemah'], ['mushaf', 'Mushaf']], atur.mode ?? 'arti', set('mode'))),
       baris('Ukuran huruf', geser),
       baris('Getar saat tombol ditekan', saklar(atur.getar !== false, set('getar'))),
-      baris('Latar gradasi', saklar(!baca('latarPolos', false), v => { simpan('latarPolos', !v); document.body.classList.toggle('latar-polos', !v); })),
       ...[['tajwid', 'Warna tajwid'], ['arti', 'Terjemahan'], ['kata', 'Arti per kata'], ['gelap', 'Mode gelap']].map(([k, n]) => baris(n, saklar(atur[k], set(k))))),
     el('p', 'judul', 'Pilih qori'), kartuQori(() => { mulaiNanti(); location.hash = '#/playlist'; }),
     ...grup('Pengingat',

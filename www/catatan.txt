@@ -1,3 +1,7 @@
+Versi 6.6
+- Baru: Performa (Otomatis, Hemat, Seimbang, Maksimal).
+- Sakelar latar gradasi dihapus, latar selalu bawaan.
+
 Versi 6.5
 - Getar tombol bisa dimatikan di Pengaturan.
 - Target khatam: jumlah hari bisa diisi sendiri dan diubah.

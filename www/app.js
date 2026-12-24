@@ -1,4 +1,5 @@
 import { cekVersi } from './pembaruan.js';
+import { performa } from './performa.js';
 import { halamanKunci, cekKunci, sinkron } from './kunci.js';
 import * as ibadah from './ibadah.js';
 import { halamanPanduan, terapkanTajwid } from './panduan.js';
@@ -34,6 +35,7 @@ function terapkan() {
   document.body.classList.toggle('tanpa-arti', !atur.arti);
   document.body.classList.toggle('gelap', atur.gelap);
   simpan('atur', atur);
+  performa(atur.performa);
 }
 
 function halamanDaftar() {
