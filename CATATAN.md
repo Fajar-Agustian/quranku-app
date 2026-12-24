@@ -1,3 +1,6 @@
+Versi 6.1
+- Tampilan iOS berkelompok di semua halaman.
+
 Versi 6.0
 - Hafalan dan Target Khatam didesain ulang, animasi per halaman, tombol gaya kaca yang bisa diatur.
 
