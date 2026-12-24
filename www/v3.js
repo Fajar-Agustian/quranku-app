@@ -171,7 +171,7 @@ export function beranda({ meta }) {
     t.append(el('small', null, `Lanjutkan dari ayat ${a[1]}`)); b.append(t, el('i', null, '▶')); app.append(b);
   }
   const menu = el('div', 'pintas');
-  for (const [n, t, d] of [['Dzikir', '#/dzikir', 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v8M8 12h8'], ['Doa', '#/doa', 'M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 20z'], ['Murottal', '#/playlist', 'M9 18V6l10-2v12M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0zM19 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0z']]) {
+  for (const [n, t, d] of [['Dzikir', '#/dzikir', 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v8M8 12h8'], ['Doa', '#/doa', 'M12 20C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 20z'], ['Kajian', '#/kajian', 'M3 6h18v13H3zM10 9.500l5 3-5 3z'], ['Murottal', '#/playlist', 'M9 18V6l10-2v12M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0zM19 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0z']]) {
     const b = tombol('', null, () => location.hash = t); b.append(garis(d), el('span', null, n)); menu.append(b);
   }
   const h = el('div', 'hadits ringkas', 'Memuat…');

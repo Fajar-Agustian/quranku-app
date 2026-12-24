@@ -1,0 +1,20 @@
+name: Perbarui Kajian
+on:
+  workflow_dispatch:
+  schedule: [{ cron: '17 */6 * * *' }]
+permissions: { contents: write }
+jobs:
+  kajian:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/ambil-kajian.mjs
+        env: { YT_API_KEY: '${{ secrets.YT_API_KEY }}' }
+      - run: |
+          git diff --quiet www/kajian.json && exit 0
+          git config user.name quranku-bot
+          git config user.email bot@users.noreply.github.com
+          git commit -m "Perbarui daftar kajian" www/kajian.json
+          git pull --rebase && git push

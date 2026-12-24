@@ -6,6 +6,7 @@ import { perKata } from './perkata.js';
 import { tajwid } from './tajwid.js';
 import * as v2 from './v2.js';
 import { pasangIkuti } from './ikuti.js';
+import * as kajian from './kajian.js';
 import { sambut } from './sambutan.js';
 import * as v3 from './v3.js';
 import * as v4 from './v4.js';
@@ -163,6 +164,7 @@ async function rute() {
     else if (bagian === 'kunci') await halamanKunci();
     else if (bagian === 'atur') v3.pengaturan(ctx);
     else if (bagian === 'beranda') v3.beranda(ctx);
+    else if (bagian === 'kajian') await kajian.halaman();
     else if (bagian === 'streak') halamanStreak();
     else if (bagian === 'dzikir') ibadah.dzikir(location.hash.split('/')[2]);
     else if (bagian === 'doa') await ibadah.doa(Number.isNaN(ayat) ? null : ayat);

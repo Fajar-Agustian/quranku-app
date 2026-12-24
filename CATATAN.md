@@ -1,3 +1,9 @@
+Versi 5.8
+- Halaman Kajian: channel pilihan, pencarian, khutbah Jumat, Shorts, favorit.
+
+Versi 5.7
+- Sambutan diperbarui: fitur terbaru dan pilihan warna.
+
 Versi 5.6
 - Widget Streak bergerak: api berkedip, bercahaya, dan memercik.
 
