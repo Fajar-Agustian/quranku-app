@@ -1,3 +1,8 @@
+Versi 6.9
+- Terjemahan English lebih lengkap untuk Sahabat Istimewa, Hafalan, Target Khatam, dan Streak.
+- Gambar hadits memakai aset bawaan agar berbagi lebih andal.
+- Pesan gagal saat berbagi lebih jelas.
+
 Versi 6.8
 - Baru: pilihan bahasa Indonesia dan English di Sambutan dan Pengaturan.
 - Bagikan hadits lewat gambar 9:16 atau teks.

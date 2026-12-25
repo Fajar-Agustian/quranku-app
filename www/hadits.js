@@ -91,7 +91,7 @@ function detail(id, bab, list, ke, kitab) {
   };
   const bagi = tombol('', 'Bagikan', () => {
     const tirai = el('div', 'tirai'), kotak = el('div', 'lembar cadang');
-    const pilih = (nama, f) => tombol('', nama, async () => { tirai.remove(); try { await f(); } catch (e) { if (!/cancel|abort/i.test(`${e?.name} ${e?.message}`)) alert('Gagal membagikan.'); } });
+    const pilih = (nama, f) => tombol('', nama, async () => { tirai.remove(); try { await f(); } catch (e) { if (!/cancel|abort/i.test(`${e?.name} ${e?.message}`)) alert(`Gagal membagikan. ${e?.message ?? e}`); } });
     tirai.onclick = e => { if (e.target === tirai) tirai.remove(); };
     kotak.append(el('h2', null, 'Bagikan lewat'), pilih('Teks', bagiTeks), pilih('Gambar', () => bagikanGambar({ arab, arti, kitab: KITAB[id], no: n })), pilih('Batal', () => {}));
     tirai.append(kotak); document.body.append(tirai);

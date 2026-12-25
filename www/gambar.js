@@ -1,12 +1,14 @@
 // Bagikan hadits sebagai gambar 9:16, gaya Quranku kit.
-const muat = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+import { BANNER, FOTO } from './gambar-aset.js';
+const muat = src => new Promise(ok => { const i = new Image(), kosong = () => { const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d'); g.fillStyle = '#1fa855'; g.fillRect(0, 0, 8, 8); ok(c); }; i.onload = () => ok(i); i.onerror = kosong; i.src = src; });
+const tahap = async (nama, janji) => { try { return await janji; } catch (e) { if (/cancel|abort/i.test(`${e?.name} ${e?.message}`)) throw e; throw new Error(`${nama}: ${e?.message ?? e}`); } };
 const W = 1080, H = 1920, F = 'Inter, Roboto, sans-serif', A = 'LPMQ, "Noto Naskh Arabic", serif';
 function halaman(latar) { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = latar; g.fillRect(0, 0, W, H); return [c, g]; }
 function tulis(g, teks, x, y, font, warna = '#10281a', rata = 'left') { g.font = font; g.fillStyle = warna; g.textAlign = rata; g.fillText(teks, x, y); }
 function penuh(g, i, y, h) { const s = Math.max(W / i.width, h / i.height); g.drawImage(i, (i.width - W / s) / 2, (i.height - h / s) / 2, W / s, h / s, 0, y, W, h); }
 function baris(g, teks, font) { g.font = font; const hasil = []; let b = ''; for (const k of teks.split(/\s+/)) { const c = b ? `${b} ${k}` : k; if (b && g.measureText(c).width > 920) { hasil.push(b); b = k; } else b = c; } if (b) hasil.push(b); return hasil; }
 export async function bagikanGambar({ arab, arti, kitab, no }) {
-  const [banner, foto, ikon] = await Promise.all(['banner.jpg', 'foto.jpg', 'ikon.png'].map(muat));
+  const [banner, foto, ikon] = await Promise.all([BANNER, FOTO, 'ikon.png'].map(muat));
   await Promise.all([document.fonts.load(`62px LPMQ`, arab || 'ا').catch(() => {}), document.fonts.ready]);
   const sumber = `HR. ${kitab} no. ${no}`, hal = [];
   const merek = (g, y) => { g.drawImage(ikon, 80, y, 76, 76); tulis(g, 'Quranku', 176, y + 52, `800 40px ${F}`); };
@@ -34,8 +36,8 @@ export async function bagikanGambar({ arab, arti, kitab, no }) {
   const nama = i => `hadits-${no}-${i + 1}.png`, C = window.Capacitor;
   if (C?.isNativePlatform?.()) {
     const files = [];
-    for (const [i, k] of hal.entries()) files.push((await C.Plugins.Filesystem.writeFile({ path: nama(i), directory: 'CACHE', data: k.toDataURL('image/png').split(',')[1] })).uri);
-    return C.Plugins.Share.share({ files });
+    for (const [i, k] of hal.entries()) files.push((await tahap('Simpan gambar', C.Plugins.Filesystem.writeFile({ path: nama(i), directory: 'CACHE', data: k.toDataURL('image/png').split(',')[1] }))).uri);
+    return tahap('Buka menu bagikan', C.Plugins.Share.share({ files }));
   }
   const files = await Promise.all(hal.map((k, i) => new Promise(ok => k.toBlob(b => ok(new File([b], nama(i), { type: 'image/png' }))))));
   if (navigator.canShare?.({ files })) return navigator.share({ files });
