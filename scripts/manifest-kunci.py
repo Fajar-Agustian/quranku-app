@@ -27,3 +27,11 @@ if 'Widget$Sholat' not in s:
 s = open(p).read()
 if 'TTS_SERVICE' not in s:
     open(p, 'w').write(s.replace('</manifest>', '<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries></manifest>'))
+
+# Pemutar adzan
+s = open(p).read()
+if 'AdzanService' not in s:
+    s = s.replace('</application>', '''<service android:name=".AdzanService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+<receiver android:name=".AdzanReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver></application>''')
+    s = s.replace('</manifest>', '<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/></manifest>')
+    open(p, 'w').write(s)

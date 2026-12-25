@@ -1,3 +1,10 @@
+Versi 6.11
+- Adzan sekarang diputar otomatis saat waktu sholat tiba, dengan tombol Hentikan di notifikasi.
+- Tes suara adzan ditambahkan di Pengaturan.
+- Tampilan Dynamic Island diperbarui.
+- Gambar hadits yang dibagikan lebih ringkas dan bisa lebih dari satu halaman.
+- Jadwal adzan lebih andal, termasuk setelah HP dinyalakan ulang.
+
 Versi 6.10
 - Pilihan bahasa dihapus; tampilan kembali berbahasa Indonesia.
 - Izin berbagi file diperbarui agar gambar hadits bisa dibagikan.

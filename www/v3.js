@@ -110,6 +110,7 @@ export function pengaturan({ atur, terapkan, }) {
     el('p', 'judul', 'Pilih qori'), kartuQori(() => { mulaiNanti(); location.hash = '#/playlist'; }),
     ...grup('Pengingat',
       baris('Notifikasi waktu sholat', saklar(p.sholat, ubah('sholat'))),
+      baris('Tes suara adzan', tombol('pil', 'Tes', () => window.Capacitor?.Plugins?.Adzan?.tes())),
       ...INGAT.map(([k, nama, awal]) => {
         const jam = isian('time', p[k] || awal, v => p[k] && ubah(k)(v || awal)), s = saklar(!!p[k], on => ubah(k)(on ? jam.value || awal : ''));
         const isi = el('span', 'ingat'); isi.append(jam, s); const d = el('div', 'set', nama); d.append(isi); jam.setAttribute('aria-label', `Jam ${nama}`); s.setAttribute('aria-label', nama); return d;
@@ -141,16 +142,21 @@ export async function jadwalkan(minta) {
     for (const a of adzan) await N.createChannel({ id: a, name: a === 'adzan_subuh' ? 'Adzan Subuh' : 'Adzan', importance: 5, sound: `${a}.mp3`, vibration: true });
     const harian = (id, jam, title, body, ke, weekday) => { if (!/^\d\d:\d\d$/.test(jam)) return; const [hour, minute] = jam.split(':').map(Number); semua.push({ id, title, body, extra: { ke }, schedule: { on: { ...(weekday && { weekday }), hour, minute }, allowWhileIdle: true } }); };
     INGAT.forEach(([k, , , judul, isi, ke, weekday], n) => harian(n + 1, p[k], judul, isi, ke, weekday));
+    const putar = [], Z = window.Capacitor?.Plugins?.Adzan;
     if (p.sholat) {
       const l = baca('lokasi', { lat: -6.2, lng: 106.82 });
       for (let d = 0; d < 7; d++) waktuSholat(new Date(Date.now() + d * 864e5), l.lat, l.lng).forEach(([nama, at], i) => {
         const suara = nama === 'Subuh' && adzan.includes('adzan_subuh') ? 'adzan_subuh' : adzan[0];
-        if (nama !== 'Terbit' && !mati.includes(nama) && at > new Date()) semua.push({ ...(suara && { channelId: suara, sound: `${suara}.mp3` }), id: 100 + d * 10 + i, title: `Saatnya sholat ${sebut(nama, at)}`, body: `Sudah masuk waktu ${sebut(nama, at)}. Yuk, sholat dulu.`, extra: { ke: '#/sholat' }, schedule: { at, allowWhileIdle: true } });
+        if (nama !== 'Terbit' && !mati.includes(nama) && at > new Date()) (suara && Z ? putar : semua).push({ ...(suara && { channelId: suara, sound: `${suara}.mp3` }), id: 100 + d * 10 + i, title: `Saatnya sholat ${sebut(nama, at)}`, body: `Sudah masuk waktu ${sebut(nama, at)}. Yuk, sholat dulu.`, extra: { ke: '#/sholat' }, schedule: { at, allowWhileIdle: true } });
       });
+    }
+    if (Z) {
+      const { tepat } = await Z.jadwal({ minta: !!minta, daftar: putar.map(x => ({ pada: x.schedule.at.getTime(), judul: x.title, suara: x.channelId })) });
+      if (!tepat) semua.push(...putar);
     }
     semua.forEach(x => Object.assign(x, { smallIcon: 'ic_stat_quranku', iconColor: '#17602F' }));
     if (semua.length) await N.schedule({ notifications: semua });
-    return `${semua.length} pengingat dijadwalkan.`;
+    return `${semua.length + putar.length} pengingat dijadwalkan.${p.sholat && !adzan.length ? ' Suara adzan belum ada di APK ini (ikon/raw/adzan.mp3).' : ''}`;
   } catch { return 'Gagal menjadwalkan notifikasi.'; }
 }
 
