@@ -1,5 +1,6 @@
 import { ambil as unduhData } from './jaring.js';
 // Perpustakaan hadits: kitab > daftar isi > daftar hadits > detail. Sumber: fawazahmed0/hadith-api.
+import { bagikanGambar } from './gambar.js';
 import { bintang } from './bintang.js';
 const app = document.getElementById('app');
 const KITAB = { bukhari: 'Shahih Bukhari', muslim: 'Shahih Muslim', abudawud: 'Sunan Abu Dawud', tirmidhi: 'Jami’ At-Tirmidzi', nasai: "Sunan An-Nasa'i", ibnmajah: 'Sunan Ibnu Majah', malik: 'Muwaththa’ Malik' };
@@ -84,11 +85,18 @@ function detail(id, bab, list, ke, kitab) {
     try { localStorage.setItem('tandaHadits', JSON.stringify([...s])); } catch {}
     bintangi.textContent = s.has(kunci) ? '★ Ditandai' : '☆ Tandai';
   });
-  const bagi = tombol('', 'Bagikan', () => {
+  const bagiTeks = () => {
     const text = `${arab}\n\n${arti}\n\n(${KITAB[id]} no. ${n})`, S = window.Capacitor?.Plugins?.Share;
     (S ? S.share({ text }) : navigator.clipboard.writeText(text)).catch(() => {});
+  };
+  const bagi = tombol('', 'Bagikan', () => {
+    const tirai = el('div', 'tirai'), kotak = el('div', 'lembar cadang');
+    const pilih = (nama, f) => tombol('', nama, async () => { tirai.remove(); try { await f(); } catch (e) { if (!/cancel|abort/i.test(`${e?.name} ${e?.message}`)) alert('Gagal membagikan.'); } });
+    tirai.onclick = e => { if (e.target === tirai) tirai.remove(); };
+    kotak.append(el('h2', null, 'Bagikan lewat'), pilih('Teks', bagiTeks), pilih('Gambar', () => bagikanGambar({ arab, arti, kitab: KITAB[id], no: n })), pilih('Batal', () => {}));
+    tirai.append(kotak); document.body.append(tirai);
   });
   const aksi = el('div', 'haksi'); aksi.append(bintangi, bagi);
   const pindah = el('div', 'hpindah'); pindah.append(tombol('pil', '‹ Sebelum', pergi(ke - 1)), tombol('pil', 'Lanjut ›', pergi(ke + 1)));
-  app.replaceChildren(atas(`${KITAB[id]} · ${n}`, kitab, `#/hadits/${id}/${bab}`), info, aksi, lipat('teks Arab', a), a, lipat('terjemah', t), t, pindah);
+  app.replaceChildren(atas(`${KITAB[id]} · ${n}`, kitab, `#/hadits/${id}/${bab}`), info, aksi, ...(arab ? [lipat('teks Arab', a), a] : [el('p', 'galat', 'Teks Arab hadits ini tidak tersedia di sumber data.')]), lipat('terjemah', t), t, pindah);
 }

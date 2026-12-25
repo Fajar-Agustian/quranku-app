@@ -13,7 +13,7 @@ const kepala = (judul, kembali) => app.replaceChildren(tombol('pil balik', '‹ 
 const arab = teks => { const p = el('p', 'arab tengah', teks); p.lang = 'ar'; return p; };
 
 // null = tipe apa pun diterima.
-const KUNCI = { hafalan: 'array', latarPolos: null, khatam: 'object', hfUlang: null, atur: 'object', akses: 'object', tasbih: null, tandai: 'array', akhir: 'array', hari: 'array', profil: 'object', ingat: 'object', lokasi: 'object', qori: 'string', dzikir: 'object', doaku: 'array', latarDoa: 'object', niat: 'object', ceklis: 'object', adzanMati: 'array', kunci: 'object', album: 'object', pulau: 'object', mutu: null, acak: null, ulang: null, jamTidur: null, sunnah: null, tajwidMati: null, tandaHadits: null, beritahu: null, kenalan: null, doa: null };
+const KUNCI = { hafalan: 'array', latarPolos: null, khatam: 'object', hfUlang: null, atur: 'object', akses: 'object', tasbih: null, tandai: 'array', akhir: 'array', hari: 'array', profil: 'object', ingat: 'object', lokasi: 'object', qori: 'string', dzikir: 'object', doaku: 'array', latarDoa: 'object', niat: 'object', ceklis: 'object', adzanMati: 'array', kunci: 'object', album: 'object', pulau: 'object', mutu: null, acak: null, ulang: null, jamTidur: null, sunnah: null, tajwidMati: null, tandaHadits: null, tandaKilat: null, bahasa: 'string', beritahu: null, kenalan: null, doa: null };
 const jenis = v => Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v;
 function cadangan(tanpaFoto) {
   const data = {}, mentah = {};
@@ -55,6 +55,10 @@ export function ekspor() {
       catch (e2) { pesan(`Gagal: ${e?.message ?? e} / ${e2?.message ?? e2}. Pakai "Salin teks".`); }
     }
   };
+  const keDokumen = async () => {
+    try { await cap().Filesystem.writeFile({ path: nama, directory: 'DOCUMENTS', data, encoding: 'utf8' }); pesan(`Tersimpan di folder Documents: ${nama}`); }
+    catch { pesan('Gagal menyimpan. Pakai "Salin teks".'); }
+  };
   const salin = async () => {
     const teks = kotak.value;
     try {
@@ -63,7 +67,7 @@ export function ekspor() {
       pesan('Tersalin, tanpa foto. Tempel dan simpan di Catatan atau chat pribadi.');
     } catch { kotak.hidden = false; kotak.select(); pesan('Tekan lama pada teks, pilih semua, lalu salin.'); }
   };
-  const pesan = lembar('Cadangkan data', tombol('utama2', 'Simpan / bagikan file', simpanFile), tombol('', 'Salin teks (tanpa foto)', salin), kotak);
+  const pesan = lembar('Cadangkan data', tombol('utama2', 'Simpan / bagikan file', simpanFile), ...(cap() ? [tombol('', 'Simpan ke folder Documents', keDokumen)] : []), tombol('', 'Salin teks (tanpa foto)', salin), kotak);
 }
 function pulihkan(teks, pesan) {
   let j;

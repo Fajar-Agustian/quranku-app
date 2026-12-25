@@ -1,4 +1,5 @@
 // Sambutan: ditemani OC, ramah dan tanpa menghakimi.
+import { pilihanBahasa } from './bahasa.js';
 import { oc } from './oc.js';
 import { PALET, warna, pilihWarna } from './warna.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -47,6 +48,7 @@ export function sambut(paksa) {
     const lewati = el('button', 'lewati', 'Lewati'); lewati.onclick = tutup; atas.append(balik, bar, lewati);
     if (FITUR[i]) isi.append(daftarFitur(FITUR[i]));
     else isi.append(el('p', 'balon', kata), oc('besar', false, ['lambai', '', 'bicara', '', '', 'bicara', 'bicara', 'doa'][i]));
+    if (i === 0) isi.append(pilihanBahasa());
     if (i === 5) {
       const rak = el('div', 'fwarna');
       for (const [n, w] of PALET) {

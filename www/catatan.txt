@@ -1,3 +1,9 @@
+Versi 6.8
+- Baru: pilihan bahasa Indonesia dan English di Sambutan dan Pengaturan.
+- Bagikan hadits lewat gambar 9:16 atau teks.
+- Cadangkan data ke folder Documents.
+- Hadits tanpa teks Arab diberi keterangan.
+
 Versi 6.7
 - Tombol murottal dan Dynamic Island tidak lagi menutupi bacaan.
 - Pindah halaman lebih cepat dan tidak berkedip.

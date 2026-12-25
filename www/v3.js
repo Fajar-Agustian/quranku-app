@@ -1,3 +1,4 @@
+import { pilihanBahasa } from './bahasa.js';
 import { potong } from './potong.js';
 import { PILIHAN, ketPerforma } from './performa.js';
 import { majuKhatam, infoKhatam } from './hafalan.js';
@@ -102,6 +103,7 @@ export function pengaturan({ atur, terapkan, }) {
   app.replaceChildren(tombol('pil balik', '‹ Kembali', () => history.back()), el('h1', null, 'Pengaturan'),
     ...grup('Performa', baris('Tingkat performa', opsi(PILIHAN, atur.performa ?? 'auto', v => { set('performa')(v); ket.textContent = ketPerforma(); }))),
     ket,
+    ...grup('Bahasa', pilihanBahasa()),
     ...grup('Tampilan',
       baris('Mode baca', opsi([['arti', 'Per ayat + terjemah'], ['mushaf', 'Mushaf']], atur.mode ?? 'arti', set('mode'))),
       baris('Ukuran huruf', geser),
