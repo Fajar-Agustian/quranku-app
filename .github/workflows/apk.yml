@@ -44,6 +44,10 @@ jobs:
             grep -q "permission.$P\"" $M || sed -i "s#</manifest>#<uses-permission android:name=\"android.permission.$P\"/></manifest>#" $M
           done
           sed -i 's#android:allowBackup="true"#android:allowBackup="false"#' $M
+      - name: Pastikan izin berbagi file
+        run: |
+          grep -q 'cache-path' android/app/src/main/res/xml/file_paths.xml
+          grep -q '@xml/file_paths' android/app/src/main/AndroidManifest.xml
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: quranku-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }

@@ -1,10 +1,9 @@
-Versi 6.9
-- Terjemahan English lebih lengkap untuk Sahabat Istimewa, Hafalan, Target Khatam, dan Streak.
-- Gambar hadits memakai aset bawaan agar berbagi lebih andal.
-- Pesan gagal saat berbagi lebih jelas.
+Versi 6.10
+- Pilihan bahasa dihapus; tampilan kembali berbahasa Indonesia.
+- Izin berbagi file diperbarui agar gambar hadits bisa dibagikan.
+- Pemeriksaan izin berbagi file ditambahkan saat membuat APK.
 
 Versi 6.8
-- Baru: pilihan bahasa Indonesia dan English di Sambutan dan Pengaturan.
 - Bagikan hadits lewat gambar 9:16 atau teks.
 - Cadangkan data ke folder Documents.
 - Hadits tanpa teks Arab diberi keterangan.
