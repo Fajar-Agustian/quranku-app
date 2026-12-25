@@ -1,0 +1,43 @@
+/* Menu dzikir bergaya iOS */
+#app .dzmenu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 16px}
+#app .dzmenu button{position:relative;display:grid;justify-items:start;align-content:start;gap:2px;padding:18px;border-radius:26px;text-align:left;background:var(--kartu);color:var(--teks);box-shadow:var(--bayang)}
+#app .dzmenu .dzutama{grid-column:1/-1;color:#fff;background:linear-gradient(140deg,var(--w),color-mix(in srgb,var(--w) 55%,#000))}
+.dzikon{font-style:normal;font-size:30px;line-height:1;margin-bottom:14px}
+.dzmenu b{font-size:17px}.dzutama b{font-size:26px;letter-spacing:-.5px}
+.dzmenu small{font-size:13px;color:var(--redup)}.dzutama small{color:#ffffffc4}
+.dzmulai{margin-top:14px;padding:9px 22px;border-radius:99px;background:#fff;color:#111;font-weight:700;font-size:15px}
+.dzcincin{position:absolute;isolation:isolate;right:18px;top:18px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:20px;background:conic-gradient(#fff var(--p),#ffffff40 0)}
+.dzcincin::before{content:"";position:absolute;inset:5px;border-radius:50%;background:color-mix(in srgb,var(--w) 80%,#000);z-index:-1}
+/* Dzikir bawaan: daftar berkelompok */
+#app .dzdaftar{margin:6px 16px;background:var(--kartu);border-radius:24px;overflow:hidden}
+#app .dzdaftar button.kartu{width:100%;margin:0;padding:14px 16px;border-radius:0;box-shadow:none;background:none;row-gap:10px}
+#app .dzdaftar button.kartu+button.kartu{border-top:1px solid var(--garis)}
+#app .dzdaftar .dz .arab{font-size:20px;line-height:1.7}
+#app .dzdaftar .dz progress{height:4px}
+/* Mode fokus: satu bacaan per layar */
+#app .dzfokus{position:fixed;inset:0;z-index:5;max-width:600px;margin:auto;display:flex;flex-direction:column;background:var(--bg);
+  padding:var(--safe-area-inset-top,env(safe-area-inset-top,0px)) 0 var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+.dzfokus>header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.dzfokus>header div{display:grid;justify-items:center}.dzfokus>header b{font-size:17px}.dzfokus>header small{color:var(--redup);font-size:13px}
+.dzbulat{width:44px;height:44px;flex:none;border-radius:50%;background:var(--kartu);color:var(--teks);font-size:24px;line-height:1;box-shadow:var(--bayang)}
+.dzbulat:disabled{opacity:.3}
+#app .dzfokus>progress{width:calc(100% - 32px);height:4px;margin:0 16px;flex:none}
+#app .dzfokus>progress::-webkit-progress-value{background:var(--w)}
+.dzisi{flex:1;min-height:0;overflow:auto;display:flex;padding:14px 16px}
+.dzisi>div{width:100%;margin:auto 0;padding:20px;border-radius:28px;background:var(--kartu);box-shadow:var(--bayang)}
+.dzchip{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--redup)}
+#app .dzfokus p{margin:0;padding:0}
+#app .dzfokus .dzcatatan{margin-top:10px;color:#ff9f0a;font-size:13px;font-weight:600}
+#app .dzfokus .arab{margin:18px 0 14px;text-align:center;white-space:pre-line;font-size:calc(28px*var(--skala))}
+#app .dzfokus .dzlatin{text-align:center;font-style:italic;color:var(--hijautua);line-height:1.6;font-size:calc(15px*var(--skala))}
+#app .dzfokus .dzarti{margin-top:14px;padding-top:14px;border-top:1px solid var(--garis);text-align:center;color:var(--redup);line-height:1.6;font-size:calc(15px*var(--skala))}
+.dzfokus>footer{display:flex;align-items:center;justify-content:center;gap:28px;padding:6px 16px 18px}
+.dzfokus>footer[hidden]{display:none}
+.dzbesar{position:relative;isolation:isolate;width:128px;height:128px;flex:none;border-radius:50%;display:grid;place-content:center;color:var(--teks);background:conic-gradient(var(--w) var(--p),var(--garis) 0);touch-action:manipulation;user-select:none}
+.dzbesar::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--kartu);z-index:-1}
+.dzbesar b{font-size:36px;line-height:1.15}.dzbesar small{color:var(--redup);font-size:12px}.dzbesar.penuh b{color:var(--hijautua)}
+.dzbesar:active{scale:.95}
+#app .dzisi>.dztamat{display:grid;justify-items:center;gap:8px;text-align:center;padding:36px 20px}
+.dztamat i{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--w);color:#fff;font-style:normal;font-size:36px}
+.dzutamabtn{margin-top:14px;padding:13px 44px;border-radius:99px;background:var(--w);color:#fff;font-weight:700}
+@media(max-height:680px){.dzbesar{width:100px;height:100px}.dzbesar b{font-size:28px}}

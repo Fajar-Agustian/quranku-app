@@ -87,8 +87,8 @@ const INGAT = [
   ['hadits', 'Hadits harian', '07:00', 'Hadits hari ini', 'Luangkan sebentar untuk membaca satu hadits.', '#/hadits'],
   ['mulk', 'Al-Mulk sebelum tidur', '21:00', 'Al-Mulk sebelum tidur', 'Baca Surah Al-Mulk sebelum beristirahat.', '#/67'],
   ['kahfi', 'Al-Kahfi hari Jumat', '08:00', 'Jumat: Al-Kahfi', 'Sempatkan membaca Surah Al-Kahfi hari ini.', '#/18', 6],
-  ['pagi', 'Dzikir pagi', '05:30', 'Dzikir pagi', 'Awali hari dengan dzikir.', '#/dzikir'],
-  ['petang', 'Dzikir petang', '16:30', 'Dzikir petang', 'Saatnya dzikir petang.', '#/dzikir'],
+  ['pagi', 'Dzikir pagi', '05:30', 'Dzikir pagi', 'Awali hari dengan dzikir.', '#/dzikir/pagi'],
+  ['petang', 'Dzikir petang', '16:30', 'Dzikir petang', 'Saatnya dzikir petang.', '#/dzikir/petang'],
 ];
 window.Capacitor?.Plugins?.LocalNotifications?.addListener('localNotificationActionPerformed', e => { const ke = e.notification.extra?.ke; if (ke) location.hash = ke; });
 export function pengaturan({ atur, terapkan, }) {

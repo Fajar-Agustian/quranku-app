@@ -1,6 +1,8 @@
 import { ambil as unduhData } from './jaring.js';
 // Dzikir, Doa (kumpulan + pribadi + latar).
 import { oc } from './oc.js';
+import { menuKumpulan, bacaKumpulan } from './dzikir-baca.js';
+import { KUMPULAN } from './dzikir-data.js';
 const app = document.getElementById('app');
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const tombol = (c, x, f) => { const b = el('button', c, x); b.onclick = f; return b; };
@@ -13,8 +15,9 @@ const lipat = (judul, ...isi) => { const d = el('details'); d.append(el('summary
 
 const BAWAAN = [['s', 'Subhanallah', 'سُبْحَانَ اللّٰهِ', 33], ['h', 'Alhamdulillah', 'اَلْحَمْدُ لِلّٰهِ', 33], ['a', 'Allahu Akbar', 'اَللّٰهُ أَكْبَرُ', 33], ['t', 'La ilaha illallah', 'لَا إِلٰهَ إِلَّا اللّٰهُ', 100], ['i', 'Astaghfirullah', 'أَسْتَغْفِرُ اللّٰهَ', 100]].map(([id, latin, ar, target]) => ({ id, latin, ar, target }));
 export function dzikir(id) {
+  if (Object.hasOwn(KUMPULAN, id ?? '')) return bacaKumpulan(id);
   const data = baca('dzikir', {}), sendiri = Array.isArray(data.sendiri) ? data.sendiri : [], hitung = data.hitung ?? {};
-  const tulis = () => simpan('dzikir', { sendiri, hitung });
+  const tulis = () => simpan('dzikir', { ...baca('dzikir', {}), sendiri, hitung });
   const semua = [...BAWAAN, ...sendiri], d = semua.find(x => x.id === id);
   if (d) {
     let n = Number(hitung[id]) || 0;
@@ -34,11 +37,14 @@ export function dzikir(id) {
     return gambar();
   }
   kepala('Dzikir', 'Tenangkan hati, satu hitungan demi satu', '#/beranda');
+  app.append(menuKumpulan(), el('p', 'judul', 'Dzikir bawaan'));
+  const daftar = el('section', 'dzdaftar');
   for (const x of semua) {
     const n = Number(hitung[x.id]) || 0, k = tombol('kartu dz', null, () => location.hash = `#/dzikir/${x.id}`), bar = el('progress'), t = el('span');
     bar.max = x.target; bar.value = n; t.append(el('b', null, x.latin), el('small', null, n >= x.target ? '✓ Selesai' : `${n} dari ${x.target}`));
-    k.append(t, arab(x.ar), bar); app.append(k);
+    k.append(t, arab(x.ar), bar); daftar.append(k);
   }
+  app.append(daftar);
   const f = el('form'), latin = isian('Bacaan latin'), ar = isian('Teks Arab (opsional)'), target = isian('Target (1–10.000)');
   latin.required = target.required = true; target.type = 'number'; target.min = 1; target.max = 10000;
   f.append(latin, ar, target, el('button', 'lanjutkan', 'Simpan dzikir'));

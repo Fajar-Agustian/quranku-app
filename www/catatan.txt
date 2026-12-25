@@ -1,3 +1,6 @@
+Versi 6.12
+- Baru: Dzikir Setelah Sholat, Dzikir Pagi, dan Dzikir Petang, lengkap dengan Arab, latin, arti, dan penghitung. Satu bacaan per layar, lanjut otomatis.
+
 Versi 6.11
 - Adzan sekarang diputar otomatis saat waktu sholat tiba, dengan tombol Hentikan di notifikasi.
 - Tes suara adzan ditambahkan di Pengaturan.
