@@ -1,5 +1,4 @@
 // Pembaruan dalam aplikasi: cek rilis terbaru di GitHub, unduh APK, lalu buka pemasang Android.
-import { bintang } from './bintang.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const cap = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
 function pesan(teks) {
@@ -19,29 +18,50 @@ export async function cekVersi(diam) {
     if (!diam) pesan(`✓ Belum ada versi baru. Kamu memakai ${version}.`);
   } catch { if (!diam) pesan(navigator.onLine ? 'Gagal memeriksa. Coba lagi sebentar.' : 'Tidak ada internet.'); }
 }
-function tawarkan(U, rilis, url) {
+// Pecah catatan rilis menjadi [{ judul: 'Versi x', butir: [...] }]
+export function pecah(teks) {
+  const hasil = [];
+  for (const baris of teks.split(/\r?\n/).map(b => b.trim()).filter(Boolean)) {
+    if (/^Versi /.test(baris)) hasil.push({ judul: baris, butir: [] });
+    else { if (!hasil.length) hasil.push({ judul: 'Yang baru', butir: [] }); hasil.at(-1).butir.push(baris.replace(/^- /, '')); }
+  }
+  return hasil;
+}
+function bagian({ judul, butir }) {
+  const s = el('section'), ul = el('ul'); ul.append(...butir.map(b => el('li', null, b))); s.append(el('h3', null, judul), ul); return s;
+}
+async function tawarkan(U, rilis, url) {
+  const lama = new Set(pecah(await fetch('catatan.txt').then(r => r.ok ? r.text() : '').catch(() => '')).map(v => v.judul));
   if (document.querySelector('.baru')) return;
-  const layar = el('div', 'baru'), kotak = el('div'), status = el('p', null, rilis.body || 'Versi baru siap dipasang.');
-  const ya = el('button', 'lanjutkan', 'Perbarui sekarang'), nanti = el('button', null, 'Nanti');
+  const semua = pecah(rilis.body || 'Perbaikan dan peningkatan.');
+  let baru = semua.filter(v => !lama.has(v.judul)); if (!baru.length) baru = semua.slice(0, 1);
+  const layar = el('div', 'baru'), kotak = el('div'), kepala = el('header'), isi = el('div', 'isi'), kaki = el('footer');
+  const logo = el('img'); logo.src = 'ikon.png'; logo.alt = '';
+  const teks = el('div'); teks.append(el('h2', null, 'Pembaruan tersedia'), el('p', null, rilis.name)); kepala.append(logo, teks);
+  isi.append(...baru.map(bagian));
+  const sisa = semua.filter(v => !baru.includes(v));
+  if (sisa.length) { const d = el('details'); d.append(el('summary', null, 'Versi sebelumnya'), ...sisa.map(bagian)); isi.append(d); }
+  const status = el('p'), bar = el('progress'), ya = el('button', 'lanjutkan', 'Perbarui sekarang'), nanti = el('button', 'nanti', 'Nanti');
+  status.setAttribute('role', 'status'); bar.max = 100; bar.hidden = true;
   let siap = false;
   nanti.onclick = () => layar.remove();
   const pasang = async () => { const { izin } = await U.pasang(); if (!izin) status.textContent = 'Izinkan Quranku memasang aplikasi, kembali ke sini, lalu ketuk Pasang.'; };
   ya.onclick = async () => {
     if (siap) return pasang();
-    ya.disabled = true;
-    const gagal = () => { status.textContent = 'Unduhan gagal. Coba lagi.'; ya.disabled = false; };
+    ya.disabled = true; bar.hidden = false; bar.value = 0; status.textContent = 'Menyiapkan unduhan…';
+    const gagal = () => { status.textContent = 'Unduhan gagal. Periksa internet, lalu coba lagi.'; bar.hidden = true; ya.disabled = false; };
     try {
       const { id } = await U.unduhApk({ url });
       const pantau = async () => {
         const s = await U.statusApk({ id });
         if (s.gagal) return gagal();
-        if (s.selesai) { siap = true; ya.disabled = false; ya.textContent = 'Pasang'; status.textContent = 'Unduhan selesai.'; return pasang(); }
-        status.replaceChildren(bintang(s.persen), ` Mengunduh ${s.persen}%`); setTimeout(pantau, 800);
+        if (s.selesai) { siap = true; ya.disabled = false; bar.hidden = true; ya.textContent = 'Pasang'; status.textContent = 'Unduhan selesai.'; return pasang(); }
+        bar.value = s.persen; status.textContent = `Mengunduh ${s.persen}%`; setTimeout(() => pantau().catch(gagal), 800);
       };
       await pantau();
     } catch { gagal(); }
   };
-  kotak.append(el('h2', null, `${rilis.name} tersedia`), status, ya, nanti); layar.append(kotak); document.body.append(layar);
+  kaki.append(status, bar, ya, nanti); kotak.append(kepala, isi, kaki); layar.append(kotak); document.body.append(layar);
 }
 
 // Riwayat perubahan bawaan versi terpasang, bisa dibaca tanpa internet.

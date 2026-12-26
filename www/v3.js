@@ -1,3 +1,4 @@
+import { pilihIkon } from './ikon.js';
 import { potong } from './potong.js';
 import { PILIHAN, ketPerforma } from './performa.js';
 import { majuKhatam, infoKhatam } from './hafalan.js';
@@ -119,6 +120,7 @@ export function pengaturan({ atur, terapkan, }) {
     ...grup('Aksesibilitas', baris('Sahabat Istimewa', tombol('pil', 'Buka', () => location.hash = '#/istimewa'))),
     ...grup('Ibadah', baris('Panduan tajwid', tombol('pil', 'Buka', () => location.hash = '#/tajwid')), baris('Kunci aplikasi saat waktu sholat', tombol('pil', 'Atur', () => location.hash = '#/kunci'))),
     ...grup('Warna tampilan', kotakWarna()),
+    ...grup('Ikon aplikasi', pilihIkon()),
     ...grup('Pembaruan',
       baris('Info update', tombol('pil', 'Lihat', infoUpdate)),
       baris('Cari versi baru', tombol('pil', 'Periksa', async e => { const b = e.currentTarget; b.textContent = 'Memeriksa…'; await cekVersi(); b.textContent = 'Periksa'; })),

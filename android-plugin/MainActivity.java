@@ -9,7 +9,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
-  @Override public void onCreate(Bundle b) { registerPlugin(AdzanPlugin.class); registerPlugin(UnduhPlugin.class); registerPlugin(KunciPlugin.class); registerPlugin(PulauPlugin.class); registerPlugin(BicaraPlugin.class); super.onCreate(b); pasangInset(); pasangWidget(b); }
+  @Override public void onCreate(Bundle b) { registerPlugin(AdzanPlugin.class); registerPlugin(UnduhPlugin.class); registerPlugin(KunciPlugin.class); registerPlugin(PulauPlugin.class); registerPlugin(BicaraPlugin.class); registerPlugin(IkonPlugin.class); super.onCreate(b); pasangInset(); pasangWidget(b); }
 
   private String ruteWidget = "";
   private static String aman(Intent i) { String r = i.getStringExtra("rute"); return r != null && r.matches("[a-z0-9/]+") ? r : ""; }

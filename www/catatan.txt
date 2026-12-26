@@ -1,3 +1,8 @@
+Versi 6.13
+- Ikon aplikasi baru.
+- Baru: ganti ikon (Default atau Gelap) di Pengaturan.
+- Layar pembaruan lebih rapi dan mudah dibaca.
+
 Versi 6.12
 - Baru: Dzikir Setelah Sholat, Dzikir Pagi, dan Dzikir Petang, lengkap dengan Arab, latin, arti, dan penghitung. Satu bacaan per layar, lanjut otomatis.
 

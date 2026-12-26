@@ -35,3 +35,15 @@ if 'AdzanService' not in s:
 <receiver android:name=".AdzanReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver></application>''')
     s = s.replace('</manifest>', '<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/></manifest>')
     open(p, 'w').write(s)
+
+# Ganti ikon: peluncur pindah dari MainActivity ke dua alias
+import re
+s = open(p).read()
+if 'IkonDefault' not in s:
+    m = re.search(r'<activity\b[^>]*?MainActivity.*?</activity>', s, re.S)
+    saring = '<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>'
+    blok = re.sub(r'<intent-filter>(?:(?!</intent-filter>).)*?category\.LAUNCHER.*?</intent-filter>', '', m.group(0), flags=re.S)
+    assert blok != m.group(0), 'Filter LAUNCHER tidak ditemukan'
+    for nama, ikon, aktif in (('Default', 'ic_launcher', 'true'), ('Dark', 'ic_launcher_dark', 'false')):
+        blok += f'\n<activity-alias android:name=".Ikon{nama}" android:targetActivity=".MainActivity" android:enabled="{aktif}" android:exported="true" android:label="@string/app_name" android:icon="@mipmap/{ikon}" android:roundIcon="@mipmap/{ikon}_round">{saring}</activity-alias>'
+    open(p, 'w').write(s[:m.start()] + blok + s[m.end():])
