@@ -1,3 +1,7 @@
+Versi 6.14
+- Tampilan lebih mirip iOS: tipografi, garis pemisah tipis, tombol kembali, dan slider.
+- Judul ringkas muncul di atas saat judul besar tergulir.
+
 Versi 6.13
 - Ikon aplikasi baru.
 - Baru: ganti ikon (Default atau Gelap) di Pengaturan.

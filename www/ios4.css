@@ -1,0 +1,52 @@
+/* Lapisan iOS akhir: tipografi, garis rambut, tombol kembali, kontrol, judul ringkas.
+   Hanya tampilan. Warna tetap mengikuti pilihan pengguna. */
+:root{--rambut:.5px;--pemisah:rgba(60,60,67,.24)}
+body.gelap{--pemisah:rgba(84,84,88,.65)}
+
+/* Skala huruf iOS: 34 bold, 17 semibold, 15, 13 */
+#app h1,#app .mbar b{font-size:34px;font-weight:700;line-height:41px;letter-spacing:-.6px}
+#app .baris{font-size:17px;font-weight:600;letter-spacing:-.2px}
+#app .baris small{font-size:15px;font-weight:400}
+#app .hbaris span{font-weight:600}
+#app p.sub,#app div.sub{font-size:13px;padding-inline:16px;margin-top:0}
+#app>h1{padding-inline:16px}
+
+/* Garis pemisah setipis rambut, menjorok dari teks sampai 16px dari tepi */
+#app .baris::after{height:var(--rambut);right:16px;background:var(--pemisah)}
+#app .hbaris::after,#app .hkitab::after{border-bottom:var(--rambut) solid var(--pemisah)}
+#app button.hbaris,#app .hkitab{border-bottom:0}
+#app .hkitab:not(:last-of-type){margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+#app .hkitab+.hkitab{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+#app .hkitab:last-of-type::after{display:none}
+
+/* Halaman baca: nama surah dan basmalah bertumpuk, tanpa garis ganda di kartu ayat */
+#app .kepala{flex-direction:column;height:auto;min-height:56px;margin:4px 12px;padding:32px 12px 10px;border-radius:14px}
+#app .kepala small{top:12px;translate:none;font-size:13px}
+#app .ayat .arti{border-bottom:0;padding-bottom:2px;line-height:1.35}
+
+/* Tombol kembali: chevron SF-like, tepat di tengah */
+#app .pil.balik::before,#app .hf-balik::before,#app .kembali-teks::before,#app .kembali:not(:has(svg))::before{content:"";width:12px;height:20px;translate:-1px 0;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2L2 10l8 8'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Pilihan bergaya menu iOS */
+.set select,.lembar select,#app .hf-pilih select{-webkit-appearance:none;appearance:none;background-color:transparent;color:var(--redup);border:0;padding:8px 20px 8px 4px;text-align:right;text-align-last:right;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16' fill='none' stroke='%238a8a8f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6l3-3.5L8 6M2 10l3 3.5L8 10'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right center;background-size:10px 16px}
+
+/* Slider iOS: rel tipis, bulatan putih */
+.set input[type=range],.grup input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background:transparent}
+.set input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--pemisah)}
+.set input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px #0001,0 3px 8px #0003}
+
+/* Tekan: redup seketika, lepas halus */
+#app button,.lembar button{transition:opacity .2s ease-out}
+#app button:active,.lembar button:active{opacity:.55;transition-duration:0s}
+
+/* Judul ringkas di atas saat judul besar tergulir */
+#juduli{position:fixed;left:0;right:0;top:0;z-index:6;height:calc(44px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;pointer-events:none;
+ background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border-bottom:var(--rambut) solid var(--pemisah);opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+#juduli.tampil{opacity:1;visibility:visible}
+body[data-perf=hemat] #juduli{background:var(--bg);backdrop-filter:none}
+body:has(.pulau) #juduli{display:none}
+/* teks tombol yang disembunyikan tidak boleh mendorong chevron ke atas */
+#app .pil.balik,#app .hf-balik,#app .kembali-teks,#app .kembali:not(:has(svg)){position:relative}
+#app .pil.balik::before,#app .hf-balik::before,#app .kembali-teks::before,#app .kembali:not(:has(svg))::before{position:absolute;inset:0;margin:auto}
