@@ -46,3 +46,6 @@ body.tanpa-arti .arti{font-size:0;padding:4px 0}
 #app .tingkatan{grid-template-columns:1fr 1fr}.tingkatan em{font-style:normal;font-size:12px;font-weight:700}.tingkatan .kunci-api .api{opacity:.75}.tingkatan .kunci-api em{color:var(--redup);font-weight:400}
 .gkayat{max-height:56vh;overflow:auto}
 .api.mati svg{filter:grayscale(1)!important}
+/* Api: gerak pelan, abu saat belum menyala */
+.api path{animation-duration:3.2s!important}
+.api.mati path{fill:#a6a6ad!important}.api.mati .l3{fill:#e4e4e8!important}

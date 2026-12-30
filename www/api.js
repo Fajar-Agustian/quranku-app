@@ -27,22 +27,22 @@ function kartuPulih() {
   return k;
 }
 export const tingkat = n => TINGKAT.findLast(t => n >= t[0]) ?? TINGKAT[0];
-// Bentuk api makin banyak lidahnya seiring tingkat.
-const BENTUK = [
-  'M46 8C58 26 86 52 86 80C86 101 70 114 50 114S14 101 14 80C14 56 40 40 46 8Z',
-  'M44 8C54 22 62 34 63 46C70 45 74 40 77 34C80 50 88 64 88 80C88 101 71 114 50 114S12 101 12 80C12 54 40 36 44 8Z',
-  'M46 6C55 20 58 32 60 44C68 40 74 34 80 28C78 46 89 62 89 80C89 101 71 114 50 114S11 101 11 80C11 62 20 52 18 34C26 40 31 47 34 50C36 34 46 24 46 6Z',
-  'M50 4C56 17 55 29 59 40C64 36 66 29 68 22C74 32 72 43 74 52C78 50 82 45 84 39C86 54 90 66 90 80C90 101 72 114 50 114S10 101 10 80C10 64 17 54 15 40C21 44 24 50 28 53C28 40 30 32 30 24C37 32 39 41 41 45C43 30 52 20 50 4Z'
-];
+// Satu siluet yang tenang. Tingkat tinggi menambah paling banyak dua lidah samping dan lingkar cahaya.
+const UTAMA = 'M52 6C50 28 62 38 72 52C80 63 84 73 84 83C84 102 69 114 50 114S16 102 16 83C16 66 27 55 37 43C46 32 53 21 52 6Z';
+const KIRI = 'M20 44C19 58 30 64 34 76C38 90 32 102 30 104C18 98 12 88 13 76C14 62 23 57 20 44Z';
+const KANAN = 'M81 34C80 49 70 57 67 70C64 84 68 98 70 105C82 99 89 88 88 74C87 58 78 51 81 34Z';
+let urut = 0;
 export function api([hari, , luar, dalam], mati) {
   const d = el('div', `api${mati ? ' mati' : ''}`);
   if (!mati) d.style.setProperty('--nyala', luar);
-  const i = TINGKAT.findIndex(t => t[0] === hari), bentuk = BENTUK[Math.min(i, 3)];
-  const percik = i < 3 ? '' : `<circle class="p1" cx="22" cy="30" r="2.4" fill="${dalam}"/><circle class="p2" cx="80" cy="18" r="1.8" fill="${dalam}"/>`;
+  const i = TINGKAT.findIndex(t => t[0] === hari), g = `ga${++urut}`;
+  const lingkar = i < 7 ? '' : `<circle cx="50" cy="70" r="48" fill="none" stroke="${luar}" style="stroke:${luar}" stroke-width="1.5" opacity=".45"/>`;
   d.innerHTML = `<svg viewBox="0 0 100 120" aria-hidden="true">
-<path class="l1" fill="${luar}" d="${bentuk}"/>
-<g transform="translate(9 22) scale(.82 .8)"><path class="l2" fill="${dalam}" d="${bentuk}"/></g>
-<path class="l3" fill="#fff" d="M50 62C55 76 65 83 65 95C65 105 58 110 50 110S35 105 35 95C35 83 45 76 50 62Z"/>${percik}</svg>`;
+<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${luar}"/><stop offset="1" stop-color="${dalam}"/></linearGradient></defs>${lingkar}
+${i > 1 ? `<path class="l1" fill="${luar}" d="${KANAN}"/>` : ''}${i > 3 ? `<path class="l1" fill="${luar}" d="${KIRI}"/>` : ''}
+<path class="l1" fill="url(#${g})" d="${UTAMA}"/>
+<g transform="translate(19 43) scale(.62)"><path class="l2" fill="${dalam}" d="${UTAMA}"/></g>
+<g transform="translate(32.5 73.5) scale(.35)"><path class="l3" fill="#fff6d8" d="${UTAMA}"/></g></svg>`;
   return d;
 }
 export function kartu() {

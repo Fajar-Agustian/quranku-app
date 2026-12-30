@@ -1,3 +1,8 @@
+Versi 7.8
+- Kasrah pada huruf bertasydid kini di bawah huruf, di seluruh Al-Qur'an.
+- Tanda kecil ە tidak lagi tampil sebesar huruf.
+- Bentuk api dibuat lebih tenang.
+
 Versi 7.7
 - Perbaikan ayat: tanda waqaf tidak lagi menempel di huruf terakhir.
 - Layar kunci gaya Ayat: ayat acak, berganti tiap 10 detik.

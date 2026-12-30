@@ -1,0 +1,2 @@
+lpmq.ttf = "Quranku Arab", turunan dari Scheherazade New (c) SIL Global, lisensi SIL Open Font License 1.1 (https://openfontlicense.org).
+Diubah dengan scripts/perbaiki-font.py. Ini BUKAN font LPMQ Isep Misbah.
