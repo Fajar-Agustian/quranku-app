@@ -39,10 +39,5 @@ export async function bagikanGambar({ arab, arti, kitab, no }) {
     return tahap('Buka menu bagikan', C.Plugins.Share.share({ files }));
   }
   const files = await Promise.all(hasil.map((k, i) => new Promise(ok => k.toBlob(b => ok(new File([b], nama(i), { type: 'image/png' }))))));
-  if (navigator.canShare?.({ files })) return navigator.share({ files });
-  for (const f of files) {
-    const a = document.createElement('a'), url = URL.createObjectURL(f);
-    a.href = url; a.download = f.name; document.body.append(a); a.click(); a.remove();
-    await new Promise(ok => setTimeout(ok, 250)); URL.revokeObjectURL(url);
-  }
+  return navigator.share({ files });
 }

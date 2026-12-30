@@ -39,12 +39,7 @@ const baris = (nama, isi) => { const l = el('label', 'set', nama); l.append(isi)
 
 const hari = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 export function catatBaca(tanpaPerayaan) { const h = baca('hari', []); if (!h.includes(hari())) { if (simpan('hari', [...h.slice(-11000), hari()])) if (!tanpaPerayaan) rayakan(); } }
-export function streak() {
-  const h = new Set(baca('hari', [])), d = new Date(); let n = 0;
-  if (!h.has(hari(d))) d.setDate(d.getDate() - 1);
-  while (h.has(hari(d))) { n++; d.setDate(d.getDate() - 1); }
-  return n;
-}
+export function streak() { return data().kini; }
 
 export async function mushaf(no, { meta, muat, posisi }) {
   no = Math.min(Math.max(no || 1, 1), meta.halaman.length);

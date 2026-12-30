@@ -32,7 +32,7 @@ public class AdzanPlugin extends Plugin {
   }
   @PluginMethod public void jadwal(PluginCall call) {
     Context c = getContext();
-    JSArray j = call.getArray("daftar"); if (j == null) j = new JSArray();
+    JSArray j = call.getArray("daftar", new JSArray());
     c.getSharedPreferences("adzan", 0).edit().putString("jadwal", j.toString()).apply();
     pasang(c);
     boolean tepat = Build.VERSION.SDK_INT < 31 || ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).canScheduleExactAlarms();

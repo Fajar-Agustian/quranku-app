@@ -1,31 +1,16 @@
-Versi 6.14
-- Tampilan lebih mirip iOS: tipografi, garis pemisah tipis, tombol kembali, dan slider.
-- Judul ringkas muncul di atas saat judul besar tergulir.
+Versi 7.7
+- Perbaikan ayat: tanda waqaf tidak lagi menempel di huruf terakhir.
+- Layar kunci gaya Ayat: ayat acak, berganti tiap 10 detik.
+- Baru: pulihkan streak, 5x per bulan.
+- Halaman streak dan bentuk api baru.
 
 Versi 6.13
 - Ikon aplikasi baru.
 - Baru: ganti ikon (Default atau Gelap) di Pengaturan.
 - Layar pembaruan lebih rapi dan mudah dibaca.
 
-Versi 6.12
-- Baru: Dzikir Setelah Sholat, Dzikir Pagi, dan Dzikir Petang, lengkap dengan Arab, latin, arti, dan penghitung. Satu bacaan per layar, lanjut otomatis.
-
-Versi 6.11
-- Adzan sekarang diputar otomatis saat waktu sholat tiba, dengan tombol Hentikan di notifikasi.
-- Tes suara adzan ditambahkan di Pengaturan.
-- Tampilan Dynamic Island diperbarui.
-- Gambar hadits yang dibagikan lebih ringkas dan bisa lebih dari satu halaman.
-- Jadwal adzan lebih andal, termasuk setelah HP dinyalakan ulang.
-
-Versi 6.10
-- Pilihan bahasa dihapus; tampilan kembali berbahasa Indonesia.
-- Izin berbagi file diperbarui agar gambar hadits bisa dibagikan.
-- Pemeriksaan izin berbagi file ditambahkan saat membuat APK.
-
 Versi 6.8
-- Bagikan hadits lewat gambar 9:16 atau teks.
-- Cadangkan data ke folder Documents.
-- Hadits tanpa teks Arab diberi keterangan.
+- Baru: Dzikir Setelah Sholat, Dzikir Pagi, dan Dzikir Petang, lengkap dengan Arab, latin, arti, dan penghitung. Satu bacaan per layar, lanjut otomatis.
 
 Versi 6.7
 - Tombol murottal dan Dynamic Island tidak lagi menutupi bacaan.

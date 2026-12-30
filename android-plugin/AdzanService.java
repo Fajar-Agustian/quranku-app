@@ -21,7 +21,7 @@ public class AdzanService extends Service {
     PendingIntent buka = PendingIntent.getActivity(this, 2, getPackageManager().getLaunchIntentForPackage(getPackageName()), PendingIntent.FLAG_IMMUTABLE);
     int ikon = getResources().getIdentifier("ic_stat_quranku", "drawable", getPackageName());
     startForeground(77, b.setSmallIcon(ikon).setContentTitle(i.getStringExtra("judul")).setContentText("Adzan sedang diputar")
-        .setContentIntent(buka).setOngoing(true).addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, android.R.drawable.ic_media_pause), "Hentikan", stop).build()).build());
+        .setContentIntent(buka).setOngoing(true).addAction(new Notification.Action.Builder(null, "Hentikan", stop).build()).build());
     if (pemutar != null) pemutar.release();
     int suara = getResources().getIdentifier(i.getStringExtra("suara"), "raw", getPackageName());
     AudioAttributes a = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();

@@ -35,3 +35,14 @@ body.tanpa-arti .arti{font-size:0;padding:4px 0}
 #lembar label{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
 #lembar button{font-weight:700;color:var(--hijautua);padding:8px 0}
 .galat{padding:24px;line-height:1.5}
+
+/* Halaman streak */
+.spanggung{display:grid;justify-items:center;margin:8px 16px 12px;padding:18px 12px 8px;border-radius:28px;background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--w) 28%,transparent),transparent 65%),var(--kartu)}
+.spanggung>.api{width:140px}.spanggung>b{font-size:64px;line-height:1}.spanggung>small{color:var(--redup)}.spanggung .minggu{justify-self:stretch}
+.pulih{display:grid;gap:6px;margin:12px 16px;padding:16px;border-radius:22px;background:var(--kartu)}.pulih.padam{border:2px solid #f26a00}
+.pulih small,.sket{color:var(--redup)}.pulih .sisa{font-size:13px;font-weight:700}.sket{margin:0 16px 4px;font-size:13px}
+.pulih button{padding:13px;border-radius:99px;background:#c2410c;color:#fff;font-weight:700}.pulih button:disabled{opacity:.5}
+.sbar{display:block;width:calc(100% - 32px);margin:0 16px}
+#app .tingkatan{grid-template-columns:1fr 1fr}.tingkatan em{font-style:normal;font-size:12px;font-weight:700}.tingkatan .kunci-api .api{opacity:.75}.tingkatan .kunci-api em{color:var(--redup);font-weight:400}
+.gkayat{max-height:56vh;overflow:auto}
+.api.mati svg{filter:grayscale(1)!important}

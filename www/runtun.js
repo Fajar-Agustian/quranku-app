@@ -3,12 +3,15 @@ import { megah } from './megah.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 export function minggu() {
   let h = []; try { h = JSON.parse(localStorage.getItem('hari')) || []; } catch {}
+  let p = []; try { p = JSON.parse(localStorage.getItem('pulih')) || []; } catch {}
   const w = el('div', 'minggu');
   for (let i = 0; i < 7; i++) {
     const d = new Date(); d.setDate(d.getDate() - d.getDay() + i);
     const ya = h.includes(`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`), k = el('span', ya ? 'ya' : '');
+    const balik = !ya && p.includes(`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`);
+    if (balik) k.classList.add('ya');
     if (d.toDateString() === new Date().toDateString()) k.classList.add('kini');
-    k.append(el('small', null, ['Mg', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb'][i]), el('i', null, ya ? '✓' : ''));
+    k.append(el('small', null, ['Mg', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb'][i]), el('i', null, balik ? '↺' : ya ? '✓' : ''));
     w.append(k);
   }
   return w;

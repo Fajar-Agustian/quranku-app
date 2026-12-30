@@ -2,7 +2,9 @@
 import { sebut, waktuSholat } from './sholat.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 export const GAYA = { klasik: 'Klasik', tasbih: 'Tasbih', mundur: 'Hitung mundur', jadwal: 'Jadwal hari ini', ayat: 'Ayat pengingat' };
-const AYAT = [[2, 45], [2, 286], [4, 103], [20, 14], [29, 45]];
+// Ayat pilihan tentang sholat, sabar, dan dzikir (diacak, ganti tiap 10 detik).
+const AYAT = [[2, 43], [2, 45], [2, 152], [2, 153], [2, 186], [2, 238], [2, 286], [4, 103], [11, 114], [13, 28], [14, 40], [17, 78], [17, 79], [20, 14], [20, 132], [29, 45], [31, 17], [39, 53], [62, 9], [62, 10], [65, 3], [94, 5], [94, 6]];
+const acak = () => AYAT.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 const jam = t => t.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 export function layarKunci({ gaya, ketat, nama, mulai, sudah, nanti, darurat }) {
   let lok = { lat: -6.2, lng: 106.82 };
@@ -35,13 +37,22 @@ export function layarKunci({ gaya, ketat, nama, mulai, sudah, nanti, darurat }) 
     }
     isi.append(d);
   } else if (gaya === 'ayat') {
-    const kartu = el('div', 'gkayat'), [s, a] = AYAT[Math.floor(Math.random() * AYAT.length)];
+    const kartu = el('div', 'gkayat'); let antre = [];
     isi.append(kartu);
     // Teks ayat diambil dari data aplikasi, tidak diketik di sini.
-    fetch(`data/${s}.json`).then(r => r.json()).then(d => {
-      const p = el('p', 'arab', d.ayat[a - 1][0]); p.lang = 'ar';
-      kartu.append(p, el('p', null, d.ayat[a - 1][1]), el('small', null, `QS ${d.nama} ${s}:${a}`));
-    }).catch(() => kartu.append(el('p', null, 'Data ayat belum tersedia.')));
+    const ganti = async () => {
+      if (!antre.length) antre = acak();
+      const [s, a] = antre.pop();
+      try {
+        const d = await (await fetch(`data/${s}.json`)).json();
+        const p = el('p', 'arab', d.ayat[a - 1][0]); p.lang = 'ar';
+        kartu.replaceChildren(p, el('p', null, d.ayat[a - 1][1]), el('small', null, `QS ${d.nama} ${s}:${a}`));
+        kartu.scrollTop = 0;
+      } catch { kartu.replaceChildren(el('p', null, 'Data ayat belum tersedia.')); }
+      // Berhenti sendiri saat layar kunci ditutup.
+      setTimeout(() => layar.isConnected && ganti(), 10000);
+    };
+    ganti();
   } else {
     const k = el('div', 'gkkartu'); k.append(el('b', null, 'Berhenti sejenak'), el('p', null, 'Aplikasi pilihanmu menunggu. Sholat dulu, lalu lanjutkan.'), el('small', null, 'Sisa waktu'), sisa);
     isi.append(k);

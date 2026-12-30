@@ -4,6 +4,7 @@ import { halamanKunci, cekKunci, sinkron } from './kunci.js';
 import * as ibadah from './ibadah.js';
 import { halamanPanduan, terapkanTajwid } from './panduan.js';
 import { perKata } from './perkata.js';
+import './waqaf.js';
 import { tajwid } from './tajwid.js';
 import * as v2 from './v2.js';
 import { pasangIkuti } from './ikuti.js';
