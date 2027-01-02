@@ -8,7 +8,7 @@ const baca = () => { try { return JSON.parse(localStorage.getItem('dzikir')) ?? 
 
 const tersimpan = id => { const s = baca().urut?.[id]; return s?.hari === hariIni() ? s.hitung : {}; };
 // Satu kumpulan dipecah menjadi langkah-langkah, satu bacaan tiap langkah.
-const langkah = k => k.daftar.flatMap((d, no) => d.bagian.map((x, i) => ({ ...x, kunci: `${no}.${i}`, no, judul: d.judul, catatan: d.catatan, ke: i + 1, dari: d.bagian.length })));
+const langkah = k => k.daftar.flatMap((d, no) => d.bagian.map((x, i) => ({ ...x, kunci: `${no}.${i}`, no, judul: d.judul, doa: d.doa, catatan: d.catatan, ke: i + 1, dari: d.bagian.length })));
 const kemajuan = id => { const h = tersimpan(id), l = langkah(KUMPULAN[id]); return { selesai: l.filter(x => (h[x.kunci] || 0) >= x.kali).length, total: l.length }; };
 const cincin = (selesai, total) => { const c = el('i', 'dzcincin', selesai === total ? '✓' : ''); c.style.setProperty('--p', `${selesai / total * 100}%`); return c; };
 const saran = () => { const j = new Date().getHours(); return j >= 4 && j < 11 ? 'pagi' : j >= 15 && j < 19 ? 'petang' : 'sholat'; };
@@ -54,7 +54,27 @@ export function bacaKumpulan(id) {
   const sebelum = tombol('dzbulat', '‹', 'Bacaan sebelumnya', () => tampil(kini - 1));
   const sesudah = tombol('dzbulat', '›', 'Bacaan berikutnya', () => tampil(kini + 1));
   bawah.append(sebelum, hitungan, sesudah);
-  layar.append(atas, garis, isi, bawah);
+  // Tampilan bacaan: ukuran huruf, latin, arti, dan lompat ke doa.
+  const atur = { skala: 1, latin: true, arti: true, ...baca().tampilan };
+  const pakai = () => {
+    layar.style.setProperty('--dz', atur.skala);
+    layar.classList.toggle('tanpa-latin', !atur.latin); layar.classList.toggle('tanpa-arti', !atur.arti);
+    try { localStorage.setItem('dzikir', JSON.stringify({ ...baca(), tampilan: atur })); } catch {}
+  };
+  const alat = el('div', 'dzalat');
+  const huruf = n => { atur.skala = Math.min(1.6, Math.max(.8, +(atur.skala + n).toFixed(1))); pakai(); };
+  const sakelar = (teks, k) => { const t = tombol('', teks, null, () => { atur[k] = !atur[k]; t.ariaPressed = atur[k]; pakai(); }); t.ariaPressed = atur[k]; return t; };
+  alat.append(tombol('', 'A−', 'Perkecil huruf', () => huruf(-.2)), tombol('', 'A+', 'Perbesar huruf', () => huruf(.2)), sakelar('Latin', 'latin'), sakelar('Arti', 'arti'));
+  const awalDoa = daftar.findIndex(x => x.doa);
+  if (awalDoa >= 0) alat.append(tombol('', 'Ke doa', null, () => tampil(awalDoa)));
+  pakai();
+  layar.append(atas, garis, alat, isi, bawah);
+  // Layar tetap menyala selama membaca (bila HP mendukung).
+  let kunci;
+  const jaga = async () => { try { kunci = await navigator.wakeLock?.request('screen'); } catch {} };
+  const lihat = () => { if (!document.hidden && layar.isConnected) jaga(); };
+  jaga(); document.addEventListener('visibilitychange', lihat);
+  addEventListener('hashchange', () => { document.removeEventListener('visibilitychange', lihat); kunci?.release().catch(() => {}); }, { once: true });
   app.replaceChildren(layar);
 
   let kini = 0;
@@ -100,10 +120,11 @@ export function bacaKumpulan(id) {
 async function isiSurah(x, ar, arti) {
   try {
     const s = await muat(x.surah);
-    const ayat = x.ayat ? [s.ayat[x.ayat - 1]] : s.ayat;
+    let ayat = x.ayat ? [s.ayat[x.ayat - 1]] : s.ayat;
+    if (x.potong) ayat = ayat.map(([a, t]) => [a.split(' ').slice(...x.potong).join(' '), `Arti ayat lengkap: ${t}`]);
     const nomor = i => String(x.ayat ?? i + 1).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
     const basmalah = x.ayat ? '' : `${(await muat(1)).ayat[0][0]}\n`;
-    ar.textContent = basmalah + ayat.map(([a], i) => `${a} ﴿${nomor(i)}﴾`).join(' ');
+    ar.textContent = basmalah + ayat.map(([a], i) => x.potong ? a : `${a} ﴿${nomor(i)}﴾`).join(' ');
     arti.textContent = ayat.map(([, t]) => t).join(' ');
   } catch { ar.textContent = ''; arti.textContent = 'Teks ayat belum tersedia. Jalankan "npm run data" lalu buka lagi.'; }
 }

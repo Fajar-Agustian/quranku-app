@@ -39,6 +39,34 @@ const SHOLAT = [
   d(b('اَللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا', 'Allaahumma innii as’aluka ’ilman naafi’aa, wa rizqan thayyibaa, wa ’amalan mutaqabbalaa.', 'Ya Allah, aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang baik, dan amal yang diterima.'), 'Dibaca setelah sholat Subuh'),
 ];
 
+// Doa setelah dzikir. Bagian dari Al-Qur'an diambil dari www/data (potong = [kata awal, batas akhir]).
+const q = (surah, ayat, latin, potong) => ({ surah, ayat, latin, potong, kali: 1 });
+const doa = (judul, ...bagian) => ({ judul, bagian, doa: true });
+const DOA = [
+  doa('Pujian kepada Allah',
+    b('الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، حَمْدًا شَاكِرِينَ، حَمْدًا نَاعِمِينَ، حَمْدًا يُوَافِي نِعَمَهُ وَيُكَافِئُ مَزِيدَهُ', 'Alhamdulillahi Rabbil ’alamin, hamdan syakirin, hamdan na’imin, hamdan yuwafi ni’amahu wa yukafi’u mazidah.', 'Segala puji bagi Allah, Tuhan seluruh alam, pujian orang yang bersyukur dan yang diberi nikmat, pujian yang sepadan dengan nikmat-Nya dan tambahannya.'),
+    b('يَا رَبَّنَا لَكَ الْحَمْدُ كَمَا يَنْبَغِي لِجَلَالِ وَجْهِكَ وَعَظِيمِ سُلْطَانِكَ', 'Ya Rabbana, lakal-hamdu kama yanbaghi lijalali wajhika wa ’azimi sultanik.', 'Wahai Tuhan kami, bagi-Mu segala puji sebagaimana layaknya bagi kemuliaan wajah-Mu dan keagungan kekuasaan-Mu.')),
+  doa('Shalawat', b('اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ', 'Allahumma salli wa sallim ’ala nabiyyina Muhammad.', 'Ya Allah, limpahkanlah shalawat dan salam kepada Nabi kami Muhammad.')),
+  doa('Dengan nama dan sifat-Nya', b('اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنِّي أَشْهَدُ أَنَّكَ أَنْتَ اللَّهُ، لَا إِلَهَ إِلَّا أَنْتَ، الْأَحَدُ الصَّمَدُ، الَّذِي لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ', 'Allahumma inni as’aluka bi-anni ashhadu annaka Antallah, la ilaha illa Anta, Al-Ahadus-Samad, alladzi lam yalid wa lam yulad wa lam yakun lahu kufuwan ahad.', 'Ya Allah, aku memohon kepada-Mu dengan persaksianku bahwa Engkaulah Allah, tiada tuhan selain Engkau, Yang Maha Esa, tempat bergantung, yang tidak beranak dan tidak diperanakkan, dan tidak ada sesuatu pun yang setara dengan-Nya.')),
+  doa('Sayyidul Istighfar', b('اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ', 'Allahumma Anta Rabbi, la ilaha illa Anta, khalaqtani wa ana ’abduka, wa ana ’ala ’ahdika wa wa’dika mastatha’tu, a’udzu bika min syarri ma shana’tu, abu’u laka bini’matika ’alayya, wa abu’u bidzanbi, faghfir li, fa innahu la yaghfirudz-dzunuba illa Anta.', 'Ya Allah, Engkau Tuhanku, tiada tuhan selain Engkau. Engkau menciptakanku dan aku hamba-Mu. Aku memegang janji-Mu semampuku. Aku berlindung dari keburukan perbuatanku. Aku mengakui nikmat-Mu dan dosaku, maka ampunilah aku, karena tidak ada yang mengampuni dosa selain Engkau.')),
+  doa('Doa Nabi Adam', q(7, 23, 'Rabbana zhalamna anfusana wa in lam taghfir lana wa tarhamna lanakunanna minal-khasirin.', [1, 12])),
+  doa('Keselamatan agama dan hidup', b('اللَّهُمَّ إِنَّا نَسْأَلُكَ سَلَامَةً فِي الدِّينِ، وَعَافِيَةً فِي الْجَسَدِ، وَزِيَادَةً فِي الْعِلْمِ، وَبَرَكَةً فِي الرِّزْقِ', 'Allahumma inna nas’aluka salamatan fid-din, wa ’afiyatan fil-jasad, wa ziyadatan fil-’ilm, wa barakatan fir-rizq.', 'Ya Allah, kami memohon keselamatan dalam agama, kesehatan badan, tambahan ilmu, dan keberkahan rezeki.')),
+  doa('Keluarga dan keturunan', q(25, 74, 'Rabbana hab lana min azwajina wa dzurriyyatina qurrata a’yunin waj’alna lil-muttaqina imama.', [2, 13])),
+  doa('Kebaikan dunia dan akhirat', q(2, 201, 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina ’adzaban-nar.', [3, 14])),
+  doa('Pertolongan dan ampunan', q(2, 286, 'Rabbana la tu’akhidzna in nasina aw akhta’na. Rabbana wa la tahmil ’alayna isran kama hamaltahu ’alalladzina min qablina. Rabbana wa la tuhammilna ma la taqata lana bih. Wa’fu ’anna, waghfir lana, warhamna. Anta mawlana fansurna ’alal-qawmil-kafirin.', [14, 54])),
+  doa('Untuk kedua orang tua', b('اللَّهُمَّ اغْفِرْ لِي وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا', 'Allahummaghfir li wa liwalidayya warhamhuma kama rabbayani shaghira.', 'Ya Allah, ampunilah aku dan kedua orang tuaku, dan sayangilah mereka sebagaimana mereka mendidikku waktu kecil.')),
+  doa('Untuk kaum muslimin', b('اللَّهُمَّ اغْفِرْ لِلْمُسْلِمِينَ وَالْمُسْلِمَاتِ، وَالْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ، الْأَحْيَاءِ مِنْهُمْ وَالْأَمْوَاتِ', 'Allahummaghfir lil-muslimina wal-muslimat, wal-mu’minina wal-mu’minat, al-ahya’i minhum wal-amwat.', 'Ya Allah, ampunilah kaum muslimin dan muslimat, mukminin dan mukminat, yang masih hidup maupun yang telah wafat.')),
+  doa('Menghadapi kematian',
+    b('وَتَوْبَةً قَبْلَ الْمَوْتِ، وَرَحْمَةً عِنْدَ الْمَوْتِ، وَمَغْفِرَةً بَعْدَ الْمَوْتِ', 'Wa tawbatan qablal-maut, wa rahmatan ’indal-maut, wa maghfiratan ba’dal-maut.', 'Dan tobat sebelum mati, rahmat ketika mati, serta ampunan sesudah mati.'),
+    b('اللَّهُمَّ هَوِّنْ عَلَيْنَا فِي سَكَرَاتِ الْمَوْتِ، وَالنَّجَاةَ مِنَ النَّارِ، وَالْعَفْوَ عِنْدَ الْحِسَابِ', 'Allahumma hawwin ’alayna fi sakaratil-maut, wan-najata minan-nar, wal-’afwa ’indal-hisab.', 'Ya Allah, mudahkanlah kami saat sakaratul maut, (berilah) keselamatan dari neraka, dan ampunan saat perhitungan.')),
+  doa('Surga dan perlindungan dari neraka',
+    b('اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ', 'Allahumma inni as’alukal-jannah wa a’udzu bika minan-nar.', 'Ya Allah, aku memohon surga kepada-Mu dan berlindung kepada-Mu dari neraka.'),
+    b('اللَّهُمَّ إِنَّا نَسْأَلُكَ الْجَنَّةَ وَنَعُوذُ بِكَ مِنَ النَّارِ', 'Allahumma inna nas’alukal-jannah wa na’udzu bika minan-nar.', 'Ya Allah, kami memohon surga kepada-Mu dan berlindung kepada-Mu dari neraka.', 3)),
+  doa('Keteguhan iman', b('يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ', 'Ya Muqallibal-qulub, tsabbit qalbi ’ala dinik.', 'Wahai Yang membolak-balikkan hati, teguhkanlah hatiku di atas agama-Mu.')),
+  doa('Agar doa diterima', q(14, 40, 'Rabbana wa taqabbal du’a.', [6, 9])),
+  doa('Penutup doa', q(37, 180, 'Subhana Rabbika Rabbil-’izzati ’amma yashifun.'), q(37, 181, 'Wa salamun ’alal-mursalin.'), q(37, 182, 'Walhamdulillahi Rabbil-’alamin.')),
+];
+
 // Pagi dan petang (urutan Hisnul Muslim)
 const harian = petang => {
   const p = (pagi, sore) => petang ? sore : pagi;
@@ -74,7 +102,7 @@ const harian = petang => {
 };
 
 export const KUMPULAN = {
-  sholat: { judul: 'Setelah Sholat', ket: 'Sesudah sholat fardhu', ikon: '🕌', warna: '#1fa855', daftar: SHOLAT },
+  sholat: { judul: 'Setelah Sholat', ket: 'Sesudah sholat fardhu', ikon: '🕌', warna: '#1fa855', daftar: [...SHOLAT, ...DOA] },
   pagi: { judul: 'Dzikir Pagi', ket: 'Setelah Subuh hingga terbit matahari', ikon: '🌅', warna: '#ff9f0a', daftar: harian(false) },
   petang: { judul: 'Dzikir Petang', ket: 'Setelah Ashar hingga Maghrib', ikon: '🌙', warna: '#5e5ce6', daftar: harian(true) },
 };

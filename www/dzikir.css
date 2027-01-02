@@ -41,3 +41,12 @@
 .dztamat i{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--w);color:#fff;font-style:normal;font-size:36px}
 .dzutamabtn{margin-top:14px;padding:13px 44px;border-radius:99px;background:var(--w);color:#fff;font-weight:700}
 @media(max-height:680px){.dzbesar{width:100px;height:100px}.dzbesar b{font-size:28px}}
+
+/* Bilah alat bergaya segmented control iOS */
+.dzalat{display:flex;align-self:center;gap:2px;margin:10px 16px 0;padding:3px;border-radius:99px;background:color-mix(in srgb,var(--redup) 14%,transparent)}
+.dzalat button{min-height:44px;min-width:52px;padding:0 12px;border-radius:99px;background:none;color:var(--teks);font-weight:600;font-size:14px}
+.dzalat button[aria-pressed="true"]{background:var(--kartu);box-shadow:0 1px 4px #0002}
+.dzalat button[aria-pressed="false"]{color:var(--redup)}
+#app .dzfokus .dzisi .arab{font-size:calc(28px*var(--dz,1))}
+#app .dzfokus .dzlatin,#app .dzfokus .dzarti{font-size:calc(15px*var(--dz,1))}
+#app .dzfokus.tanpa-latin .dzlatin,#app .dzfokus.tanpa-arti .dzarti{display:none}

@@ -15,6 +15,7 @@ import * as hafalan from './hafalan.js';
 import { halamanStreak } from './api.js';
 import { halamanHadits } from './hadits.js';
 import * as daftarPutar from './playlist.js';
+import { halamanAlat, kartuAlat } from './alat.js';
 import { istimewa, akses, terapkanAkses } from './istimewa.js';
 const app = document.getElementById('app'), lembar = document.getElementById('lembar');
 const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -193,7 +194,8 @@ async function gambarRute() {
     else if (bagian === 'kunci') await halamanKunci();
     else if (bagian === 'atur') v3.pengaturan(ctx);
     else if (bagian === 'istimewa') await istimewa(ctx);
-    else if (bagian === 'beranda') { v3.beranda(ctx); hafalan.kartuBeranda(app); }
+    else if (bagian === 'beranda') { v3.beranda(ctx); hafalan.kartuBeranda(app); kartuAlat(app); }
+    else if (bagian === 'alat') halamanAlat(app);
     else if (bagian === 'hafalan') hafalan.halaman(app, meta, muat);
     else if (bagian === 'khatam') hafalan.khatam(app, meta);
     else if (bagian === 'streak') halamanStreak();

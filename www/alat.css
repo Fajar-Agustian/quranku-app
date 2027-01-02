@@ -1,0 +1,16 @@
+/* Alat Ibadah: memakai .grup, .judul, dan .set bawaan; di sini hanya tambahannya. */
+.alat ul{list-style:none;margin:0;padding:0}
+#app .alat .set{min-height:52px;margin:0;font-size:17px}
+.alat .set>span:last-child{color:var(--redup);text-align:right}.alat li>b{font-weight:400}
+.alat-kaki{display:block;margin:0 32px 12px;color:var(--redup);font-size:13px;line-height:1.4}
+.alat-kanan{display:flex;align-items:center;gap:14px}.alat-kanan>b{min-width:28px;text-align:right;font-weight:400;color:var(--redup)}
+.alat-stepper{display:flex;border-radius:10px;background:color-mix(in srgb,var(--redup) 14%,transparent)}
+.alat-stepper button{width:48px;height:36px;color:var(--teks);font-size:22px;background:none}
+.alat-stepper button+button{border-left:1px solid var(--garis)}
+.alat .set input{flex:1;min-width:0;max-width:60%;border:0;background:none;text-align:right;font:inherit;color:var(--teks)}
+.alat-hasil{margin:0;padding:14px 16px;font-weight:700;line-height:1.4}
+.alat textarea{display:block;box-sizing:border-box;width:100%;min-height:96px;padding:14px 16px;border:0;border-bottom:1px solid var(--garis);background:none;color:var(--teks);font:inherit;font-size:17px}
+.alat-simpan{width:100%;min-height:50px;background:none;color:var(--hijautua);font-size:17px;font-weight:600}
+.alat li.alat-catatan{padding:12px 16px;border-top:1px solid var(--garis)}.alat-catatan small{color:var(--redup)}
+.alat-catatan p{margin:4px 0;white-space:pre-wrap}.alat-catatan button{min-height:44px;color:#ff3b30;background:none;font-size:15px}
+#app .alat .set,#app .alat .set>span,#app .alat .set>b{font-weight:400}

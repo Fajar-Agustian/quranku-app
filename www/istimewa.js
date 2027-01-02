@@ -108,7 +108,7 @@ function halamanUtama() {
 
 /* ---------- Mode Dengar ---------- */
 function halamanDengar({ meta, muat }, noAwal, ayatAwal) {
-  let [s, a] = posisiAwal(meta, noAwal, ayatAwal), jalan = false;
+  let [s, a] = posisiAwal(meta, noAwal, ayatAwal), jalan = false, menyusul = false;
   kepala('Mode Dengar');
   const info = el('p', 'ist-posisi'), arti = el('p', 'ist-arti'), status = el('p', 'ist-catatan');
   status.setAttribute('role', 'status');
@@ -121,7 +121,7 @@ function halamanDengar({ meta, muat }, noAwal, ayatAwal) {
     simpan('akhir', [s, a]);
     return d;
   }
-  function jeda() { jalan = false; hentiSemua(); utama.textContent = 'Putar'; }
+  function jeda() { jalan = false; menyusul = false; hentiSemua(); utama.textContent = 'Putar'; }
   async function putar() {
     hentiSemua(); diam(audio); jalan = true; utama.textContent = 'Jeda'; status.textContent = '';
     const kini = sesi, masih = () => kini === sesi && info.isConnected;
@@ -149,7 +149,7 @@ function halamanDengar({ meta, muat }, noAwal, ayatAwal) {
     if (masih()) jeda();
   }
   async function pindah(ds, da) {
-    const lanjut = jalan; jeda();
+    const lanjut = jalan || menyusul; jeda(); menyusul = lanjut;
     if (ds) { s = Math.min(Math.max(s + ds, 1), 114); a = 1; }
     else {
       a += da;

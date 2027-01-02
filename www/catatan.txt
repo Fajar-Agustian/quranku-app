@@ -1,3 +1,9 @@
+Versi 7.9
+- Baru: Alat Ibadah (puasa sunnah, utang sholat dan puasa, hitung zakat maal, catatan renungan).
+- Dzikir Setelah Sholat: ditambah rangkaian doa lengkap.
+- Baru: ukuran huruf, sembunyikan latin/arti, tombol "Ke doa", layar tetap menyala saat dzikir.
+- Mode Dengar: ketuk cepat tidak lagi menghentikan putaran.
+
 Versi 7.8
 - Kasrah pada huruf bertasydid kini di bawah huruf, di seluruh Al-Qur'an.
 - Tanda kecil ە tidak lagi tampil sebesar huruf.
